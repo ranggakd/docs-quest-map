@@ -4,6 +4,18 @@ All notable changes to Docs Quest are recorded here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-18
+
+### Added
+- **Scannable QR code on the Share Card** (`SCAN TO JOIN`), generated offline in pure JS (ISO/IEC 18004, Versions 1–6) and pointing to the live GitHub Pages URL.
+- **GitHub Docs** button under **Menu → Help** linking directly to the repository documentation.
+- Dedicated `DEVELOPMENT.md` for local server setup, n8n data rebuild pipeline, art scripts, and GitHub Pages self-hosting.
+- Mobile portrait preview screenshots (`assets/preview-mobile-*.jpg`) showcased in `README.md`.
+
+### Changed
+- Page `<title>` now displays `Docs Quest Map vX.Y.Z — 16-Bit RPG Overworld for Learning Any Docs Site` and stays in sync via `scripts/set_version.py`.
+- Focused `README.md` on the live GitHub Pages app (`https://ranggakd.github.io/docs-quest-map/`), with updated Share Card preview and cleaner multi-line bullet formatting.
+
 ## [0.2.0] - 2026-12-18
 
 ### Added
