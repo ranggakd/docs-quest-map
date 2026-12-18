@@ -15,6 +15,7 @@ flowchart LR
 ![Docs quest map overworld and Hearth Village skill tree](assets/preview-overworld.png)
 
 - **Title screen.** The page opens on a **dusk scene** (twinkling stars, moon glow, fireflies, your hero from behind) with a pixel-art **Docs Quest** logo. Press **Enter**, **Space**, or tap to start; the button reads **Continue** once you have progress. **Skip this screen next time** is remembered per device, and **Menu → Title screen** brings it back.
+- **Day and night.** The sky follows your **real clock** through eight phases (late night, dawn, morning, noon, afternoon, evening, dusk, night), blending colour smoothly between them. **Menu → Time** has **Auto Time**, **Day Mode** and **Night Mode**. At night the stars come out, windows glow, every landmark gets a pair of flickering torches, the hero carries a small lantern halo, and fireflies drift over the land. It costs one cheap full-canvas tint pass plus a few additive sprites.
 - **Boat on water.** Walk into the sea and the hero steps into a rowboat. It has its own drawing for each of the five views (mirrored for left), drawn with 2:1 isometric steps, a foam ring and ripples under it, and spray from the bow while you move.
 - **World map.** A tilted, **Mode 7-style overworld** you walk in eight directions with **WASD / arrow keys** or the **on-screen thumbstick** (**A** and **D** step sideways), turn the camera with **Q / E**, the **↶ ↷ buttons**, or a **sideways swipe**, and tap the **compass** to face north. Each docs section is a **landmark** — tap one, its label, or a spot on the **minimap** to travel there.
 - **Skill trees.** Enter a landmark to view its pages as a **tree**. Mark each page **Learned**, **Skimmed**, **Reference**, **Later**, or **Skipped** (or leave it **Unseen**). **Fog lifts** from a region as you chart it.
@@ -154,11 +155,26 @@ make data
 | `scripts/make_sprites.mjs` | Draws the **landmarks** with a small shading toolkit and writes `assets/sprites.json` (`node scripts/make_sprites.mjs`). Edit this to restyle a landmark. |
 | `scripts/hero_gen.py` and `scripts/hero_views.mjs` | **The hero**: **5 views × 3 walk frames** at **32 × 48 px**. `hero_gen.py` writes `hero_views.mjs` and the 15 `assets/hero-*.png` renders (`python3 scripts/hero_gen.py`, requires Pillow). Run `node scripts/make_sprites.mjs` and `make assets` afterwards to embed. |
 | `scripts/make_brand.py` | Draws the **brand art** with Pillow (no fonts or outside assets): the **icon**, the **DOCS QUEST** wordmark (`assets/logo.png`), the **title backdrop** (`assets/title-bg.png`) and the **README banner** (`assets/banner.png`, 1280 × 640, also the right size for a GitHub social preview). Writes the icon files into `site/` and embeds the logo, backdrop and favicon into `site/index.html` between the `BRAND` and `ICON` markers (`python3 -I scripts/make_brand.py`). |
+| `scripts/set_version.py` | Copies the version from `package.json` into `site/index.html`, so the title screen and menu always show the real number. |
+| `CHANGELOG.md` | What changed in each release ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format). |
 | `scripts/boat_gen.py` | Draws the **boat**: a small 3D hull projected at each heading with the 2:1 isometric tilt, in two layers (whole boat, and the near rim drawn after the hero so he stands inside). Writes `assets/boat-*.png` and a contact sheet, and embeds the rows into `site/index.html` between the `BOAT` markers (`python3 -I scripts/boat_gen.py`). |
 | `scripts/embed_assets.py` | Inlines UI PNGs (as data URIs) and `sprites.json` into `site/index.html` so the page stays **one self-contained file** (`make assets`). |
 | `test/` | **Playwright checks** (`make test` with `make serve` running; they click Start on the title screen first) and **sample sitemaps** (`test/samples/`) for testing import and update flows. |
 
 ---
+
+## Versioning
+
+Docs Quest uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (`MAJOR.MINOR.PATCH`). It is currently **0.x**, so minor releases may still change behaviour. `package.json` is the single source of truth; the number shows on the **title screen** (bottom right), in the **menu** footer, and in every **backup** (`ver`).
+
+```bash
+# 1. add your notes under [Unreleased] in CHANGELOG.md, then move them under the new version
+# 2. bump, sync the page, commit and tag in one go:
+npm version minor          # or patch / major; add --no-git-tag-version to skip the commit and tag
+git push --follow-tags
+```
+
+Use **patch** for fixes, **minor** for new features, **major** for changes that break saved data or sitemap imports. Without npm, edit `version` in `package.json` and run `python3 -I scripts/set_version.py`.
 
 ## Saving
 
@@ -174,7 +190,11 @@ There are **9 landmark shapes**. Built-in n8n keeps its original colours; every 
 
 ## Sound
 
-Two independent toggles in **Menu**: **Sound effects** (chiptune blips) and **Ambience** (gentle wind, waves, and an occasional bird). Both are **synthesised live with the Web Audio API** — **zero audio files** to load. Ambience waits for your **first tap or key press** (browser autoplay policy), **pauses when the tab is hidden**, and is remembered per device.
+Three toggles in **Menu → Sound**, shown as icons: 🔊 **sound effects** (chiptune blips), 🌿 **ambience** and 🎵 **music**. All of it is **synthesised live with the Web Audio API**, so there are **zero audio files** to load.
+
+- **Ambience** follows where you stand: on land it is a faint breath of air, leaves and **plenty of birdsong** by day (**crickets** at night); near water it crossfades into gentle waves and a soft sea breeze. It fades in slowly so nothing jumps out at you.
+- **Music** is a short, **original** pentatonic loop in a calm 16-bit style (pulse lead, triangle bass, soft arpeggio, an echo). It slows down and gains a few bell notes at night. It is **not** a transcription of any existing song.
+- Audio waits for your **first tap or key press** (browser autoplay policy), **pauses when the tab is hidden**, and each toggle is remembered per device and synced with your account.
 
 ## Make your own hero
 

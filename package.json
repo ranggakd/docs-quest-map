@@ -1,7 +1,15 @@
 {
   "name": "docs-quest-map",
+  "version": "0.1.0",
   "private": true,
   "description": "Docs quest map: pixel overworld for learning docs sites",
-  "scripts": { "sprites": "node scripts/make_sprites.mjs", "draw": "node scripts/draw_assets.mjs" },
-  "devDependencies": { "@modelcontextprotocol/sdk": "^1.12.1", "pxcli-mcp": "^0.1.0" }
+  "scripts": {
+    "sprites": "node scripts/make_sprites.mjs",
+    "draw": "node scripts/draw_assets.mjs",
+    "version": "python3 -I scripts/set_version.py && git add site/index.html CHANGELOG.md"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "pxcli-mcp": "^0.1.0"
+  }
 }
