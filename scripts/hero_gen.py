@@ -1,9 +1,9 @@
-# Hero generator: draws the five views x three walk frames at 32x48 and writes scripts/hero_views.mjs
+# Hero generator: draws the eight views (five right-facing + three left-facing) x three walk frames at 32x48 and writes scripts/hero_views.mjs
 # (plus assets/hero-<view>-<n>.png when Pillow is installed). Run:  python3 scripts/hero_gen.py
 # Original character: long black hair swept back with a white streak, tied at the nape with a jade band into a ponytail, a black-and-white goatee (mustache joined to a chin beard
 # around the mouth), green eyes, a violet coat with a jade sash, a black pauldron, white collar and cuffs, black boots.
 # Every sprite is built from small shapes plus hand-placed pixels, so edit the lists below and re-run to change the hero.
-# Original hero, 32x48 cells, 5 views x 3 frames. Palette: violet + jade, black/white hair, goatee (Van Dyke ring), green eyes.
+# Original hero, 32x48 cells, 8 views x 3 frames (the left-facing views are drawn, not mirrored: see LEFT and patch_left). Palette: violet + jade, black/white hair, goatee (Van Dyke ring), green eyes.
 import json, os, sys
 try:
     from PIL import Image
@@ -180,7 +180,14 @@ def legs_fb(f,dx=0):
         c.R(a,top-1,b,top-1,'W');c.P(a,top-1,'V');c.P(b,top-1,'U')
         c.R(a,top,b,top+3,'Z');c.R(a,top,a,top+2,'N');c.P(a+1,top+3,'N')
     return c
-def upper_front(f,q3=False,back=False):
+def sash_front(c,dxs):
+    pts=[(9+dxs,24),(10+dxs,25),(11+dxs,26),(12+dxs,27),(13+dxs,28),(14+dxs,29),(15+dxs,30),(16+dxs,31),(17+dxs,31)]
+    for (x,y) in pts:
+        c.P(x,y,'a');c.P(x+1,y,'b');c.P(x+2,y,'b');c.P(x+3,y,'c')
+    c.R(18+dxs,31,23,32,'b');c.R(19+dxs,32,23,32,'c');c.P(18+dxs,31,'a')
+def sash_side(c):
+    for (x,y) in [(11,24),(12,25),(13,26),(14,27),(15,28),(16,29),(17,30),(18,31)]: c.P(x,y,'a');c.P(x+1,y,'b');c.P(x+2,y,'b');c.P(x+3,y,'c')
+def upper_front(f,q3=False,back=False,paul=True,sash=True):
     c=Cv();lf,rf=f==1,f==2
     dxs=1 if q3 else 0
     nx=(0,1,1,2)[TURN] if q3 else 0          # neck + collar slide toward the way he faces
@@ -206,15 +213,12 @@ def upper_front(f,q3=False,back=False):
         c.R(23,24,27,32,'3');c.R(23,24,24,32,'2');c.R(26,25,27,32,'4');c.R(23,30,27,32,'B');c.R(23,30,27,30,'W');c.P(27,30,'U')
         c.R(23,33+dyR,27,35+dyR,'k');c.R(26,33+dyR,27,35+dyR,'j');c.R(23,35+dyR,27,35+dyR,'j');c.P(23,33+dyR,'K')
     # pauldron (near shoulder)
-    c.R(3,22,9,26,'B');c.R(3,22,9,22,'N');c.R(4,26,9,26,'Z');c.R(3,23,3,25,'N');c.R(4,23,5,23,'N');c.P(3,22,'W');c.P(4,22,'W');c.P(5,22,'V')
+    if paul: c.R(3,22,9,26,'B');c.R(3,22,9,22,'N');c.R(4,26,9,26,'Z');c.R(3,23,3,25,'N');c.R(4,23,5,23,'N');c.P(3,22,'W');c.P(4,22,'W');c.P(5,22,'V')
     # belt
     c.R(9+dxs,32,22,33,'B');c.R(9+dxs,32,22,32,'N')
     if not back: c.R(14+dxs+bk,32,17+dxs+bk,33,'S');c.R(15+dxs+bk,33,16+dxs+bk,33,'U');c.P(14+dxs+bk,32,'W')
     # sash
-    pts=[(9+dxs,24),(10+dxs,25),(11+dxs,26),(12+dxs,27),(13+dxs,28),(14+dxs,29),(15+dxs,30),(16+dxs,31),(17+dxs,31)]
-    for (x,y) in pts:
-        c.P(x,y,'a');c.P(x+1,y,'b');c.P(x+2,y,'b');c.P(x+3,y,'c')
-    c.R(18+dxs,31,23,32,'b');c.R(19+dxs,32,23,32,'c');c.P(18+dxs,31,'a')
+    if sash: sash_front(c,dxs)
     # collar + neck
     if not back:
         c.R(13+dxs+nx,21,18+dxs+nx,22,'j')
@@ -222,7 +226,7 @@ def upper_front(f,q3=False,back=False):
     c.R(cl,22,cr,24,'W');c.R(cl,22,cl,24,'V');c.R(cr,22,cr,24,'U');c.R(13+dxs+nx,24,18+dxs+nx,24,'V')
     if not back: c.R(14+dxs+nx,22,17+dxs+nx,23,'j')
     return c
-def upper_side(f):
+def upper_side(f,paul=True,sash=True):
     c=Cv();sw=3 if f else 0;ns=sw if f==1 else -sw   # near arm swings opposite to near leg
     # far arm (behind)
     fa=-ns
@@ -231,15 +235,14 @@ def upper_side(f):
     c.R(10,34,21,38,'3');c.R(10,34,11,38,'2');c.R(20,34,21,38,'4');c.R(10,38,21,38,'4');c.R(12,38,19,38,'c');c.P(10,38,'b');c.P(11,38,'b');c.R(18,35,19,38,'5')
     for y in range(23,32): c.R(10,y,21,y,'3');c.R(10,y,11,y,'2');c.R(20,y,21,y,'4')
     c.R(10,32,21,33,'B');c.R(10,32,21,32,'N');c.R(19,32,21,33,'S');c.P(19,32,'W');c.P(21,33,'U')
-    pts=[(11,24),(12,25),(13,26),(14,27),(15,28),(16,29),(17,30),(18,31)]
-    for (x,y) in pts: c.P(x,y,'a');c.P(x+1,y,'b');c.P(x+2,y,'b');c.P(x+3,y,'c')
+    if sash: sash_side(c)
     # collar
     c.R(12,21,18,22,'j');c.R(12,22,19,24,'W');c.R(12,22,12,24,'V');c.R(19,22,19,24,'U');c.R(13,24,18,24,'V')
     # near arm + pauldron
     na=ns
     c.R(13+na,24,17+na,32,'3');c.R(13+na,24,14+na,32,'2');c.R(16+na,25,17+na,32,'4');c.R(13+na,30,17+na,32,'B');c.R(13+na,30,17+na,30,'W');c.P(17+na,30,'V')
     c.R(13+na,33,17+na,35,'k');c.R(16+na,33,17+na,35,'j');c.R(13+na,35,17+na,35,'j');c.P(13+na,33,'K')
-    c.R(11,22,17,26,'B');c.R(11,22,17,22,'N');c.R(12,26,17,26,'Z');c.R(11,23,11,25,'N');c.P(11,22,'W');c.P(12,22,'W');c.P(13,22,'V')
+    if paul: c.R(11,22,17,26,'B');c.R(11,22,17,22,'N');c.R(12,26,17,26,'Z');c.R(11,23,11,25,'N');c.P(11,22,'W');c.P(12,22,'W');c.P(13,22,'V')
     return c
 def legs_side(f):
     c=Cv();sw=3 if f else 0;near=sw if f==1 else -sw
@@ -249,22 +252,24 @@ def legs_side(f):
     leg(14-near,True);leg(14+near,False)
     return c
 # ---------------------------------------------------------------- assembling
+LEFT={'front3q_l':'front3q','side_l':'side','back3q_l':'back3q'}
 def compose(view,f):
+    left=view in LEFT;base=LEFT.get(view,view);view0=view;view=base;pl=not left
     out=Cv();bob=1 if f else 0
     if view in ('front','front3q'):
         q=view=='front3q'
         out.stamp(legs_fb(f,1 if q else 0))
-        up=upper_front(f,q)
+        up=upper_front(f,q,paul=pl,sash=pl)
         hd_=head_front(q);ox=6+(1 if q else 0)
     elif view in ('back','back3q'):
         q=view=='back3q'
         out.stamp(legs_fb(f,0 if not q else 1))
-        up=upper_front(f,q,back=True);up.mirror()
+        up=upper_front(f,q,back=True,paul=pl,sash=pl);up.mirror()
         hd_=head_back(q);ox=6+(-1 if q else 0)+(3 if (q and TURN>=1) else 0)
         # back emblem
         for (x,y) in [(15,29),(16,29),(14,30),(15,30),(16,30),(17,30),(15,31),(16,31)]: up.P(x+(1 if (q and TURN>=2) else 0),y,'W' if (x,y) not in [(15,30),(16,30)] else 'b')
     else:
-        out.stamp(legs_side(f));up=upper_side(f);hd_=head_side();ox=6
+        out.stamp(legs_side(f));up=upper_side(f,paul=pl,sash=pl);hd_=head_side();ox=6
     # head onto upper
     for r in range(22):
         for c_ in range(20):
@@ -274,7 +279,46 @@ def compose(view,f):
     if view=='front3q': out.stamp(tl,0,bob)      # ponytail hangs behind the shoulder
     else: up.stamp(tl)                           # back and side views: in front of / beside the back
     out.stamp(up,0,bob)
+    if left:
+        # the same figure turned the other way: flip it, then give back what flipping gets wrong (see patch_left)
+        xs=[x for x in range(W) if out.g[27+bob][x] in '12345'];x0b,x1b=min(xs),max(xs)
+        out.mirror();patch_left(out,view,f,bob,x0b,x1b)
     return out,ox,bob
+# Left-facing views. A mirrored sprite is a mirror-image person, so three things that are not symmetric must be redrawn:
+#   the jade sash (right shoulder to left hip) keeps its direction on the body, the black pauldron stays on his RIGHT shoulder
+#   (the far one when he faces left, so only a sliver shows) and the white streak sits on his LEFT side (see STREAKS).
+SASH_OK=set('12345BNSUcba')
+def patch_left(c,base,f,bob,x0b,x1b):
+    T=Cv()
+    if base=='side': sash_side(T)
+    else:
+        q=base!='front'
+        sash_front(T,1 if q else 0)
+        if base.startswith('back'): T.mirror()
+    d=(31-x1b)-x0b
+    for y in range(H):
+        for x in range(W):
+            ch=T.g[y][x]
+            if ch!='.':
+                X,Y=x+d,y+bob
+                if 0<=X<W and 0<=Y<H and c.g[Y][X] in SASH_OK: c.g[Y][X]=ch
+    def cap(a,b):   # shoulder of the near sleeve, where the pauldron used to be
+        for x in range(a,b+1):
+            if c.g[23+bob][x]=='.': c.g[23+bob][x]='3'
+        for x in range(a+1,b):
+            if c.g[22+bob][x]=='.': c.g[22+bob][x]='2' if x<=a+2 else '3'
+    def sliver(a,b):  # the far (right) shoulder: a narrow strip of pauldron
+        for y in range(22,26):
+            for x in range(a,b+1):
+                if c.g[y+bob][x] in '.2345': c.g[y+bob][x]='N' if y==22 else ('Z' if y==25 else 'B')
+    if base=='side':
+        sw=3 if f else 0;na=sw if f==1 else -sw
+        cap(31-(17+na),31-(13+na))
+    else:
+        far_in=(0,0,1,2)[TURN]
+        fx=24-far_in
+        if base=='front3q': cap(23,27);sliver(31-(fx+2),31-fx)
+        elif base=='back3q': cap(4,8);sliver(fx,fx+2)
 def outline_and_rim(c):
     g=c.g;snap=[r[:] for r in g]
     for y in range(H):
@@ -307,12 +351,23 @@ STREAKS={
  'back3q':{'s':pts_([((2,8),(6,16)),((5,5),(7,15)),((8,3),(8,15)),((12,4),(11,15)),((15,8),(11,16))]),
          'w':pts_([((13,3),(13,6)),((12,7),(12,10)),((11,11),(11,14)),((10,15),(10,16))]),'m':pts_([((5,3),(7,2)),((10,2),(12,3))])},
  'side':{'s':pts_([((12,5),(7,4)),((13,7),(6,6)),((12,9),(5,9)),((9,11),(3,12)),((7,13),(3,15))]),
-         'w':pts_([((15,8),(14,7)),((14,8),(13,7)),((14,7),(12,6)),((13,6),(12,5)),((12,5),(9,5)),((9,5),(7,6)),((7,6),(4,9)),((4,9),(3,14)),((13,7),(12,6))]),
+         'w':pts_([((15,8),(14,7)),((14,8),(13,7)),((14,7),(12,6)),((13,6),(12,5))]),    # facing right the streak is on the far side: only its start shows at the hairline
          'm':pts_([((6,2),(10,1)),((11,3),(13,3))])}}
+# the streak is on his LEFT side. Facing left (near side = his left) it runs the full length of the hair:
+STREAKS['side_l']={'s':STREAKS['side']['s'],'m':STREAKS['side']['m'],
+         'w':pts_([((15,8),(14,7)),((14,8),(13,7)),((14,7),(12,6)),((13,6),(12,5)),((12,5),(9,5)),((9,5),(7,6)),((7,6),(4,9)),((4,9),(3,14)),((13,7),(12,6))])}
+# the left-facing 3/4 views are drawn in the right-facing head grid and flipped, so their near side is the grid's left half
+STREAKS['front3q_l']={'s':STREAKS['front3q']['s'],'m':STREAKS['front3q']['m'],
+         'w':[(18-x,y) for (x,y) in STREAKS['front3q']['w']]}
+STREAKS['back3q_l']={'s':STREAKS['back3q']['s'],'m':STREAKS['back3q']['m'],'w':STREAKS['back3q']['w']}
+# seen from behind his left is on the viewer's left, so the back streaks move over there
+for _k,_wd in (('back',19),('back3q',18)): STREAKS[_k]['w']=[(_wd-x,y) for (x,y) in STREAKS[_k]['w']]
 def iso_shear(c,view):
     # 2:1 isometric step: below the collar each column rises one pixel per two columns, so belt, hem and boots run on a 2:1 diagonal
-    if view not in ('front3q','back3q'): return
-    sign=1 if view=='front3q' else -1
+    base=LEFT.get(view,view)
+    if base not in ('front3q','back3q'): return
+    sign=1 if base=='front3q' else -1
+    if view in LEFT: sign=-sign
     y0=24;g=c.g;new=[r[:] for r in g]
     for x in range(W):
         d=-int(round(max(0,min(2,((x-15.5)*sign)/2+1))))
@@ -328,14 +383,17 @@ def build(view,f):
         for (cx,ry) in lst:
             ry=ry+3 if ry<=4 else (7 if ry<8 else ry)
             x,y=ox+cx,1+ry+bob
+            if view in LEFT: x=W-1-x
             if 0<=x<W and 0<=y<H and c.g[y][x] in only: c.g[y][x]=ch
     put(st['s'],'s','h');put(st['m'],'m','hs');put(st['w'],'w','hsm')
     if ISO: iso_shear(c,view)
     outline_and_rim(c)
     if view=='front3q' and TURN>=1:
         for (x,y) in ((26,8),(26,9),(26,10)): c.g[y+bob][x]='.'   # outline left off on purpose
+    if view=='front3q_l' and TURN>=1:
+        for (x,y) in ((5,8),(5,9),(5,10)): c.g[y+bob][x]='.'     # (the same spot on the flipped view)
     return c
-VIEWS=['back','back3q','side','front3q','front']
+VIEWS=['back','back3q','side','front3q','front','front3q_l','side_l','back3q_l']
 def render(c):
     im=Image.new('RGBA',(W,H),(0,0,0,0));px=im.load()
     for y in range(H):
@@ -352,8 +410,8 @@ if __name__=='__main__':
             assert len(rows)==H and all(len(r)==W for r in rows),(v,len(rows))
             assert all(ch=='.' or ch in PAL for r in rows for ch in r),v
     js=['// GENERATED by scripts/hero_gen.py. Edit the generator and re-run it, or edit this file by hand.',
-        '// Hero sprite views, 32x48 each, five views x three walk frames (standing, step, step).',
-        '// The page mirrors the right-facing views for the left-facing directions.','',
+        '// Hero sprite views, 32x48 each, eight views x three walk frames (standing, step, step): the five right-facing views, then front3q_l, side_l and back3q_l facing left.',
+        '// Facing left uses the *_l views (drawn, not mirrored, because the hero is asymmetric). Pure front and back are never mirrored.','',
         'export const HPAL = '+json.dumps(PAL,indent=2)+';','',
         'export const HERO_VIEWS = {']
     for v in VIEWS:
@@ -371,4 +429,4 @@ if __name__=='__main__':
         for v in VIEWS:
             for i in range(3): render(build(v,i)).save(os.path.join(root,'assets','hero-%s-%d.png'%(v,i)))
     sheet=None
-    print('wrote scripts/hero_views.mjs'+(' and 15 PNGs' if Image else ''))
+    print('wrote scripts/hero_views.mjs'+(' and 24 PNGs' if Image else ''))

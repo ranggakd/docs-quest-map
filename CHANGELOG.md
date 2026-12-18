@@ -4,6 +4,19 @@ All notable changes to Docs Quest are recorded here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-18
+
+### Added
+- **Real left-facing hero views.** The hero is asymmetric, so mirroring showed the same side of him in both directions. The side, front three-quarter and back three-quarter views now each have a drawn left-facing version (24 new sprites). The white streak stays on his left side, the jade sash keeps its direction, and the black pauldron stays on his right shoulder.
+- **Next** button (➡️) on a page, beside **Previous** and **Next Unseen**. **Next Unseen** now uses ⏩ everywhere. Keyboard: **N** next, **P** previous, **U** next unseen (the Controls dialog lists them).
+
+### Changed
+- The hero sheet (export and import) is now **eight views** wide, 256×144 px (any exact multiple still works). Sheets from 0.1.0 (five views, 160×144) still import, and their left-facing views are mirrored. Hero sheets made with 0.2.0 or later do not import into 0.1.0.
+- The white streak moved to his left side in the back and back three-quarter views, and facing right the side view only shows where the streak starts. Pure front and back views are never mirrored.
+- `scripts/hero_gen.py` builds eight views (`LEFT`, `patch_left()`); `assets/hero-*.png` now has 24 files.
+- Share card footer now includes the app version beside the game name (`DOCS QUEST MAP vX.Y.Z`) and auto-fits the GitHub Pages URL so they never overlap.
+- Updated README preview screenshots to showcase dusk overworld, night mode with rowboat, refreshed Worlds dialog, and the share card.
+
 ## [0.1.0] - 2026-12-18
 
 First tagged release.

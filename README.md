@@ -12,7 +12,9 @@ flowchart LR
     D -.->|"export / update"| B
 ```
 
-![Docs quest map overworld and Hearth Village skill tree](assets/preview-overworld.png)
+| Overworld & skill tree (dusk) | Night mode & rowboat on water |
+|:---:|:---:|
+| ![Docs quest map overworld and Hearth Village skill tree](assets/preview-overworld.png) | ![Night mode with flickering torches, fireflies, and rowboat on water](assets/preview-night-boat.png) |
 
 - **Title screen.** The page opens on a **dusk scene** (twinkling stars, moon glow, fireflies, your hero from behind) with a pixel-art **Docs Quest** logo. Press **Enter**, **Space**, or tap to start; the button reads **Continue** once you have progress. **Skip this screen next time** is remembered per device, and **Menu → Title screen** brings it back.
 - **Day and night.** The sky follows your **real clock** through eight phases (late night, dawn, morning, noon, afternoon, evening, dusk, night), blending colour smoothly between them. **Menu → Time** has **Auto Time**, **Day Mode** and **Night Mode**. At night the stars come out, windows glow, every landmark gets a pair of flickering torches, the hero carries a small lantern halo, and fireflies drift over the land. It costs one cheap full-canvas tint pass plus a few additive sprites.
@@ -76,7 +78,7 @@ Pick whichever format the docs site publishes:
    - Or paste **XML** (`<urlset>…</urlset>`), **`llms.txt` contents**, or **one page URL per line** into **Or paste it here**.
 4. Review the **live preview** (total pages and auto-grouped regions), enter a **World name**, and click **Create world**.
 
-![Worlds dialog showing built-in n8n docs and an imported docs.n8n.io world](assets/preview-worlds.png)
+<p align="center"><img src="assets/preview-worlds.png" alt="Worlds dialog showing built-in n8n docs and an imported docs.n8n.io world" width="720"></p>
 
 ### Step 3: Explore, track progress, update, and export
 
@@ -153,7 +155,7 @@ make data
 | `scripts/` | Rebuilds `site/data.json` from the live n8n docs (`make data`). |
 | `assets/` | **Pixel-art sources** (`sprites.json`, `lm-*.png`, `hero-*.png`, `btn.png`, `btn-down.png`, `bg-tile.png`) and **README preview screenshots** (`preview-*.png`). Sprite PNGs are drawn through the [pxcli-mcp](https://github.com/adrianoamaral/pixel-mcp) pixel-art MCP server (`npm install && npm run draw`). |
 | `scripts/make_sprites.mjs` | Draws the **landmarks** with a small shading toolkit and writes `assets/sprites.json` (`node scripts/make_sprites.mjs`). Edit this to restyle a landmark. |
-| `scripts/hero_gen.py` and `scripts/hero_views.mjs` | **The hero**: **5 views × 3 walk frames** at **32 × 48 px**. `hero_gen.py` writes `hero_views.mjs` and the 15 `assets/hero-*.png` renders (`python3 scripts/hero_gen.py`, requires Pillow). Run `node scripts/make_sprites.mjs` and `make assets` afterwards to embed. |
+| `scripts/hero_gen.py` and `scripts/hero_views.mjs` | **The hero**: **8 views × 3 walk frames** at **32 × 48 px** (five facing right or front/back, plus three facing left). `hero_gen.py` writes `hero_views.mjs` and the 24 `assets/hero-*.png` renders (`python3 scripts/hero_gen.py`, requires Pillow). Run `node scripts/make_sprites.mjs` and `make assets` afterwards to embed. |
 | `scripts/make_brand.py` | Draws the **brand art** with Pillow (no fonts or outside assets): the **icon**, the **DOCS QUEST** wordmark (`assets/logo.png`), the **title backdrop** (`assets/title-bg.png`) and the **README banner** (`assets/banner.png`, 1280 × 640, also the right size for a GitHub social preview). Writes the icon files into `site/` and embeds the logo, backdrop and favicon into `site/index.html` between the `BRAND` and `ICON` markers (`python3 -I scripts/make_brand.py`). |
 | `scripts/set_version.py` | Copies the version from `package.json` into `site/index.html`, so the title screen and menu always show the real number. |
 | `CHANGELOG.md` | What changed in each release ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format). |
@@ -165,7 +167,7 @@ make data
 
 ## Versioning
 
-Docs Quest uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (`MAJOR.MINOR.PATCH`). It is currently **0.x**, so minor releases may still change behaviour. `package.json` is the single source of truth; the number shows on the **title screen** (bottom right), in the **menu** footer, and in every **backup** (`ver`).
+Docs Quest uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (`MAJOR.MINOR.PATCH`). It is currently **0.x**, so minor releases may still change behaviour. `package.json` is the single source of truth; the number shows on the **title screen** (bottom right), in the **menu** footer, on every **share card** (`DOCS QUEST MAP vX.Y.Z`), and in every **backup** (`ver`).
 
 ```bash
 # 1. add your notes under [Unreleased] in CHANGELOG.md, then move them under the new version
@@ -200,23 +202,26 @@ Three toggles in **Menu → Sound**, shown as icons: 🔊 **sound effects** (chi
 
 **Menu → Hero sprite…** exports every pose as one **transparent PNG** (`hero-sheet.png`) and imports an edited sheet back. Your custom hero is **saved in your browser** on that device, and you can share the PNG with a friend.
 
-| | **back** | **back 3/4** | **side** | **front 3/4** | **front** |
-|---|---|---|---|---|---|
-| **row 1** | standing | | | | |
-| **row 2** | step | | | | |
-| **row 3** | step | | | | |
+| | **back** | **back 3/4 →** | **side →** | **front 3/4 →** | **front** | **front 3/4 ←** | **side ←** | **back 3/4 ←** |
+|---|---|---|---|---|---|---|---|---|
+| **row 1** | standing | | | | | | | |
+| **row 2** | step | | | | | | | |
+| **row 3** | step | | | | | | | |
 
-- **Grid layout:** Columns left to right: **back, back 3/4, side, front 3/4, front**. Rows top to bottom: **standing, step, step**.
-- **Dimensions:** Each cell is **32 × 48 px** (**160 × 144** total). Any **exact integer multiple** (such as **640 × 576**) also works, and the legacy **80 × 72** sheet (16 × 24 cells) is automatically doubled.
-- **Mirroring:** Side and 3/4 views **face right**; walking left mirrors them automatically, so you only draw **five views**.
+- **Grid layout:** Columns left to right: **back, back 3/4, side, front 3/4** (all facing right), **front**, then **front 3/4, side, back 3/4 facing left**. Rows top to bottom: **standing, step, step**.
+- **Dimensions:** Each cell is **32 × 48 px** (**256 × 144** total). Any **exact integer multiple** (such as **1024 × 576**) also works, and the legacy **128 × 72** sheet (16 × 24 cells) is automatically doubled.
+- **Left-facing views are drawn, not mirrored.** The default hero is asymmetric: the **white streak** is on his left side, the **jade sash** runs from his right shoulder to his left hip, and the **black pauldron** is on his right shoulder. Mirroring would swap all three, so each left-facing view is its own drawing (facing left you see his left side; the pauldron is a sliver on the far shoulder). Pure front and back are never mirrored.
+- **Older sheets still work.** A **160 × 144** sheet with five views (from version 0.1.0) imports fine; its left-facing views are then **mirrored** from the right-facing ones, and the next export is the full eight-view sheet.
 - **Transparency:** Pixels at least **half opaque** count as drawn; the background must be **transparent**, and every cell needs drawn pixels.
 - **Alignment:** Put **feet on the bottom row** of each cell. The walk cycle plays `standing → step → standing → step`.
 - Click **Reset to default** anytime to restore the original hero.
 
 ## Share your progress
 
-**Menu → Share my journey…** renders a **1200 × 630 PNG card** (sized for LinkedIn and social previews) with the site name, your **level and XP**, percent charted, status counts, your **hero**, and the **overworld** with per-region progress. **Show my name** can be toggled off. Download it, copy it, or use the mobile share sheet. On **GitHub Pages**, the card automatically displays your site's address.
+**Menu → Share my journey…** renders a **1200 × 630 PNG card** (sized for LinkedIn and social previews) with the site name, your **level and XP**, percent charted, status counts, your **hero**, the **overworld** with per-region progress, and the **app version** (`DOCS QUEST MAP vX.Y.Z`). **Show my name** can be toggled off. Download it, copy it, or use the mobile share sheet. On **GitHub Pages**, the card automatically displays your site's address.
+
+<p align="center"><img src="assets/preview-share-card.png" alt="Sample 1200x630 Share my journey card" width="720"></p>
 
 ## The default hero
 
-An original **32 × 48** pixel-art character with expressive face details: long black hair swept back with a **white streak**, tied at the nape with a **jade band** into a swaying ponytail, green eyes, a black-and-white goatee, a **violet coat with a jade sash**, a black pauldron, white collar and cuffs, and black boots. To customize the built-in default, edit `scripts/hero_gen.py` (colours in `PAL`, hair in `FH`/`BH`/`SHH`, white streak in `STREAKS`, ponytail in `tail()`, face in `head_front` and siblings), re-run it, then rebuild with `node scripts/make_sprites.mjs && make assets`.
+An original **32 × 48** pixel-art character with expressive face details: long black hair swept back with a **white streak**, tied at the nape with a **jade band** into a swaying ponytail, green eyes, a black-and-white goatee, a **violet coat with a jade sash**, a black pauldron, white collar and cuffs, and black boots. To customize the built-in default, edit `scripts/hero_gen.py` (colours in `PAL`, hair in `FH`/`BH`/`SHH`, white streak in `STREAKS`, ponytail in `tail()`, face in `head_front` and siblings; the left-facing views are built by `LEFT` and `patch_left()`), re-run it, then rebuild with `node scripts/make_sprites.mjs && make assets`.
