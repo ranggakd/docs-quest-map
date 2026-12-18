@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Docs quest map</title>
+<meta name="claude:search" content="A retro 16-bit role-playing-game overworld for learning a documentation site page by page, starting with the n8n docs. Walk an adventurer across a tilted pixel-art world where each docs section is a landmark, open its skill tree, and mark pages learned, skimmed, later, skipped or reference to earn XP and clear the fog. Import any sitemap.xml, llms.txt or URL list as a new world and export it back as a sitemap that keeps your progress. A sitemap checklist, quest log and skill tree in one.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/*UI-ASSETS:begin*/:root{--ui-btn:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAR0lEQVR4nGNgYGBgYOdQ+E8MZoAp/u/v////hgX4sb8/RBNYA5IgLtwlIYGmAY/iG1ZWoxrgGkASuDCqBmg448PwiCM1aQAAH9MttTYceGsAAAAASUVORK5CYII=);--ui-btn-down:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAARklEQVR4nGNgYGBgYOdQ+E8MZoApfmBl9X+WggJeDFID1gQikAVx4f9dVaga8CneoaU1qgGuASSBC6NogIUzPgyPOFKTBgBbAhbaKqNk8wAAAABJRU5ErkJggg==);--ui-bg:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAApUlEQVR4nGPg5df+Tw+sY1KBQsMwA7EGRKXtwCouJR+KUw8+OZIdQCs8fBxATHCT7ABQvKMnGrqFAMjyl2//40x8pGB8ZqA4AD0YqWE53dIA1R1AatyTm1ZIDgFyU/vgjwJaZ7fBHwLUwqSmkaEfAsg+JieHDP0QwIWJLcZp4gBSKrLhGQKDIg0MbwdQs6FCsgOo2VQbmiEwKNLAyHMALZvnAx4CAPhBN3NdTz83AAAAAElFTkSuQmCC)}/*UI-ASSETS:end*/
+:root{color-scheme:dark;--bg:#0d0f2b;--ink:#f6f7ff;--w1:#2d4cc8;--w2:#152b86;--edge:#e9edff;--deep:#070820;--red:#ff4f4f;--dim:#b9c1f0;--gold:#ffd23f;--px:'Press Start 2P',ui-monospace,monospace;--tx:'DotGothic16',system-ui,sans-serif}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg) var(--ui-bg) 0 0/64px 64px;image-rendering:pixelated;color:var(--ink);font:17px/1.5 var(--tx);overflow-x:clip;text-shadow:2px 2px 0 var(--deep);-webkit-tap-highlight-color:transparent}
+.win{--stud:radial-gradient(circle,#fff0b0 0 1px,#e0a830 1.5px 2.4px,#6a4010 2.6px 3px,transparent 3.4px);background:var(--stud) left 2px top 2px/8px 8px no-repeat,var(--stud) right 2px top 2px/8px 8px no-repeat,var(--stud) left 2px bottom 2px/8px 8px no-repeat,var(--stud) right 2px bottom 2px/8px 8px no-repeat,linear-gradient(var(--w1),var(--w2));border:3px solid var(--edge);border-radius:7px;box-shadow:0 0 0 2px var(--deep),inset 0 0 0 2px #5f7ef0,4px 6px 0 2px #0006}
+button,.btn{font:inherit;color:inherit;text-shadow:inherit;background:none;border:0;cursor:pointer;min-height:44px;-webkit-user-select:none;user-select:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{margin:0;font-weight:400}
+img,canvas{image-rendering:pixelated}
+.gem{display:inline-block;flex:none;width:18px;height:18px;background:center/18px 18px no-repeat;image-rendering:pixelated}
+.empty{color:var(--dim);margin:8px 4px}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="on-world">
+
+<style>
+#hud{position:sticky;top:0;z-index:20;margin:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 10px max(8px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;padding:6px 12px}
+#who{display:flex;align-items:center;gap:12px;flex:1 1 260px}
+#lv{font:12px/1 var(--px);color:var(--gold)}
+#pn{font-size:18px}
+#ttl{font-size:14px;color:var(--dim);line-height:1.2}
+.bar{display:block;height:12px;background:var(--deep);border:2px solid var(--edge);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--gold) 0 6px,#fff0a0 6px 8px);transition:width .4s steps(6)}
+#xpw{flex:1;max-width:230px}
+#xpn{font-size:13px;color:var(--dim);line-height:1.3}
+#chart{font-size:14px;line-height:1.3;max-width:260px}
+#chart b{font:12px var(--px);color:var(--gold);font-weight:400}
+#wn{display:block;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nav{display:flex;flex-wrap:wrap;margin-left:auto}
+#nav button{padding:0 9px;font:10px var(--px);border-radius:4px}
+#nav button:hover{background:#ffffff1f}
+#nav button[aria-current=page]{background:#0005;box-shadow:inset 0 -3px 0 var(--red)}
+</style>
+<header id="hud" class="win">
+  <div id="who">
+    <div><div><span id="lv">Lv 1</span> <span id="pn">Traveler</span></div><div id="ttl">Wanderer</div></div>
+    <div id="xpw"><div class="bar" id="xpb"><i></i></div><div id="xpn">0 XP</div></div>
+  </div>
+  <div id="chart"><span id="wn">n8n docs</span>Charted <b id="chn">0%</b></div>
+  <nav id="nav" aria-label="Main">
+    <button data-go="world">Map</button><button data-go="quests">Quests</button><button id="bworlds">Worlds</button><button id="bfind">Find</button><button id="bmenu">Menu</button>
+  </nav>
+</header>
+
+<style>
+#app{display:grid;gap:12px;padding:0 max(8px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+#stagew{position:relative;overflow:hidden;padding:0;touch-action:none;-webkit-user-select:none;user-select:none;height:min(60vh,560px);min-height:330px;background:#86bcf4}
+#m7{display:block;width:100%;height:100%;cursor:grab}
+#load{position:absolute;left:0;right:0;top:42%;margin:0;text-align:center;font:11px var(--px)}
+.lbl{position:absolute;left:0;top:0;min-height:0;padding:4px 8px;font-size:14px;line-height:1.2;white-space:nowrap;background:#0b1050d9;border:2px solid var(--edge);border-radius:4px;will-change:transform}
+.lbl small{display:block;font-size:13px;color:var(--gold)}
+.lbl.near{background:#b8202ae6}
+#rside{position:absolute;right:8px;bottom:8px;touch-action:none}
+#mini{position:absolute;right:8px;top:18px;padding:12px 6px 6px;text-align:center;background:linear-gradient(135deg,#e0b46a,#a8783e 55%,#7a5228);border:3px solid #3e2410;border-radius:5px;box-shadow:0 0 0 2px var(--deep),inset 0 0 0 2px #f6dc98,inset 0 0 0 4px #6a4420,3px 4px 0 1px #0006}
+#mini b{position:absolute;top:-9px;left:50%;transform:translateX(-50%);font:9px/1 var(--px);font-weight:400;color:#3a2010;text-shadow:1px 1px 0 #fff3c4;background:linear-gradient(#fbe6b0,#d6a85e);border:2px solid #3e2410;border-radius:3px;padding:4px 10px 3px}
+#mm{display:block;width:clamp(92px,25vw,136px);height:auto;aspect-ratio:1;cursor:pointer;border:2px solid #3e2410}
+#pad{position:absolute;left:8px;bottom:8px;display:flex;align-items:flex-end;gap:8px;touch-action:none}
+#joy{position:relative;width:116px;height:116px;border-radius:50%;background:radial-gradient(circle,#1a2478d9 0 38%,#0b1050d9 39%);border:3px solid var(--edge);box-shadow:0 0 0 2px var(--deep),inset 0 0 0 3px #0b1050;touch-action:none;cursor:grab}
+#joy i{position:absolute;font:normal 11px/1 var(--px);color:#e9edff99;pointer-events:none}
+#joy .u{left:50%;top:7px;transform:translateX(-50%)}#joy .d{left:50%;bottom:7px;transform:translateX(-50%)}
+#joy .l{left:8px;top:50%;transform:translateY(-50%)}#joy .r{right:8px;top:50%;transform:translateY(-50%)}
+#knob{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a8f,#d8353f 60%,#a82f38);border:3px solid #2a1226;box-shadow:0 3px 0 #0006,inset 0 0 0 2px #ffb4b8;pointer-events:none;will-change:transform}
+#joy.on{filter:brightness(1.15)}
+#pbtn{display:grid;grid-template-columns:repeat(2,44px);gap:4px}
+#pbtn button{height:44px;background:#0b1050d9;border:3px solid var(--edge);border-radius:8px;font:14px var(--px);touch-action:none}
+#pbtn button.on{background:var(--red)}
+#pbtn #pa{grid-column:span 2;border-radius:22px;background:#b8202ae0;font-size:12px}
+#cmp{position:absolute;left:8px;top:8px;width:68px;height:68px;padding:0;border-radius:50%;background:radial-gradient(circle,#1a2478f0 0 45%,#0b1050f0 46%);border:3px solid #e9edff;box-shadow:0 0 0 2px var(--deep),inset 0 0 0 3px #0b1050;touch-action:manipulation;cursor:pointer}
+#cmp span{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;font:9px/14px var(--px);text-align:center;color:#fff;will-change:transform}
+#cmp span.n{color:#ff6a6a}
+#cmp i{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;background:#ffd23f;border:2px solid #2a1226;transform:rotate(45deg);box-sizing:border-box}
+#cmp b{position:absolute;left:50%;top:-8px;margin-left:-5px;border:5px solid transparent;border-top:0;border-bottom:8px solid #ffd23f;filter:drop-shadow(0 1px 0 #2a1226)}
+#prompt,#hint{position:absolute;left:92px;right:calc(clamp(92px,25vw,136px) + 40px);top:8px;margin:0;padding:6px 8px 6px 12px;display:flex;align-items:center;gap:10px}
+#prompt[hidden],#hint[hidden]{display:none}
+#prompt div{flex:1;line-height:1.25}
+#prompt small{display:block;color:var(--dim);font-size:14px}
+#hint{font-size:14px;line-height:1.3}
+.go{flex:none;background:none;border:4px solid transparent;border-radius:0;border-image:var(--ui-btn) 4 fill/8px/4px stretch;padding:0 8px;font:11px var(--px)}
+.go:hover:not(:disabled){filter:brightness(1.12)}
+.go:active:not(:disabled){border-image-source:var(--ui-btn-down);transform:translateY(2px)}
+@media(min-width:900px){
+ html,body{overflow:hidden}body{display:flex;flex-direction:column}
+ #app{flex:1;min-height:0;grid-template-columns:minmax(0,1.2fr) minmax(380px,1fr)}
+ #stagew{height:100%;min-height:0}
+ #panel{overflow:auto;height:100%;padding:0 6px 12px 2px;overscroll-behavior:contain}
+}
+@media(max-width:899px){body:not(.on-world) #stagew{display:none}}
+@media(max-width:560px){#prompt,#hint{left:8px;top:84px}}
+</style>
+<main id="app">
+<section id="stagew" class="win" aria-label="World map. Walk in eight directions with the thumbstick, WASD or the arrow keys. Rotate the camera with Q and E, the rotate buttons or a sideways drag. Tap a landmark to travel there.">
+  <canvas id="m7" width="256" height="300" aria-hidden="true"></canvas>
+  <div id="lbls"></div>
+  <p id="load">Loading the world…</p>
+  <div id="hint" class="win" hidden>Drag the stick or use WASD to walk; ↶ ↷ or Q / E turn the camera. Tap a landmark or the map to travel.</div>
+  <div id="prompt" class="win" hidden><div><b id="prn"></b><small id="prs"></small></div><button class="go" id="prgo">Enter ▶</button></div>
+  <button id="cmp" aria-label="Compass. Tap to face north"><b></b><span class="n">N</span><span>E</span><span>S</span><span>W</span><i></i></button>
+  <div id="pad" aria-label="Walk controls">
+    <div id="joy" role="application" aria-label="Thumbstick. Drag to walk in any of eight directions"><i class="u">▲</i><i class="d">▼</i><i class="l">◀</i><i class="r">▶</i><div id="knob"></div></div>
+  </div>
+  <div id="mini" class="win"><b>MAP</b><canvas id="mm" width="128" height="128" role="img" aria-label="Minimap. Tap a spot to travel there."></canvas></div>
+  <div id="rside">
+  <div id="pbtn"><button id="pa" aria-label="Enter the nearby region">A</button><button data-d="rotl" aria-label="Rotate camera left">↶</button><button data-d="rotr" aria-label="Rotate camera right">↷</button></div>
+  </div>
+</section>
+
+<style>
+.view[hidden]{display:none}
+.pad{padding:12px 14px}
+.next{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:12px}
+.next .k{font:11px var(--px);color:var(--gold)}
+.next h2{font-size:20px;line-height:1.25;flex:1 1 220px}
+.next p{margin:0;color:var(--dim);font-size:15px;flex-basis:100%}
+.sub{font:11px var(--px);color:var(--gold);margin:2px 2px 10px}
+#regs{display:grid;gap:8px}
+.rg{display:flex;align-items:stretch;gap:6px}
+.rgo{flex:1;display:flex;align-items:center;gap:12px;text-align:left;padding:6px 8px;border-radius:6px;background:#0002;border:2px solid #ffffff30}
+.rgo:hover{background:#ffffff14;border-color:var(--edge)}
+.rgo img{width:56px;height:56px;flex:none}
+.rgo>span{flex:1;display:grid;gap:3px}
+.rgo b{font-weight:400;font-size:18px;line-height:1.2}
+.rgo small{color:var(--dim);font-size:14px;line-height:1.25}
+.rgo .bar{height:10px}
+.rgo .bar i{background:repeating-linear-gradient(90deg,#ff7a7a 0 6px,var(--red) 6px 8px)}
+.rg .walk{flex:none;width:64px;font-size:13px;line-height:1.2;border:2px solid #ffffff30;border-radius:6px;background:#0002}
+.rg .walk:hover{border-color:var(--edge)}
+</style>
+<section id="panel">
+ <div id="v-world" class="view">
+  <div class="win pad next" id="nextq"></div>
+  <div class="win pad"><h2 class="sub">World regions</h2><div id="regs"></div></div>
+ </div>
+
+<style>
+.rh{display:grid;gap:10px;margin-bottom:12px}
+.rtop{display:flex;gap:12px;align-items:center}
+.rtop img{width:72px;height:72px;flex:none}
+.back{font:11px var(--px);padding:0 10px;border:2px solid #ffffff40;border-radius:5px;justify-self:start}
+#rn{font:clamp(17px,4.4vw,24px)/1.25 var(--px)}
+#rreal{margin:4px 0 0;color:var(--dim);font-size:15px;line-height:1.3}
+#rblurb{margin:0;font-size:16px}
+.seg{display:flex;height:16px;border:2px solid var(--edge);border-radius:3px;overflow:hidden;background:var(--deep)}
+.seg i{height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
+.legend span{display:flex;align-items:center;gap:5px}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.acts button{padding:0 12px;border:2px solid #ffffff40;border-radius:5px;background:#0002;font-size:15px}
+.acts button:hover{border-color:var(--edge)}
+#tree{padding:6px 6px 10px}
+.tr{display:flex;align-items:center;padding-left:calc(var(--d)*18px);background:repeating-linear-gradient(90deg,transparent 0 12px,#ffffff2e 12px 14px,transparent 14px 18px) no-repeat;background-size:calc(var(--d)*18px) 100%}
+.cv{width:28px;flex:none;min-height:40px;font-size:13px;color:var(--dim);text-align:center}
+span.cv{display:inline-block}
+.nd{flex:1;display:flex;align-items:center;gap:8px;min-height:40px;padding:4px 8px 4px 4px;text-align:left;border-radius:4px;line-height:1.25}
+.nd:hover{background:#ffffff17}
+.tt{flex:1}
+.mt{flex:none;font-size:13px;color:var(--dim);white-space:nowrap}
+.kc{flex:none;font-size:13px;color:var(--gold);white-space:nowrap}
+.hb{color:var(--gold);font-weight:400}
+.fp{display:inline-block;width:6px;height:6px;margin-right:5px;background:#9fe8ff;vertical-align:middle}
+.more{flex:none;width:36px;min-height:40px;color:var(--dim);font-size:18px}
+.tr[data-c=l] .tt{color:#fff1a8}
+.tr[data-c=r] .tt{color:#c4f7e6}
+.tr[data-c=x] .tt{opacity:.55;text-decoration:line-through}
+.tr.cur .nd::after{content:"";order:-1;width:0;height:0;border:6px solid transparent;border-left:8px solid var(--red);border-right:0;animation:blink 1s steps(1) infinite}
+.tr[data-c=v] .tt{color:var(--dim)}
+.nw{flex:none;font:9px/1 var(--px);font-weight:400;color:#1b1530;background:var(--gold);padding:3px 4px;border-radius:3px;text-shadow:none}
+.mo{color:var(--gold);font-size:15px}
+</style>
+ <div id="v-region" class="view" hidden>
+  <div class="win pad rh">
+   <button class="back" data-go="world">◀ World map</button>
+   <div class="rtop"><img id="rart" alt="" width="72" height="72"><div><h1 id="rn"></h1><p id="rreal"></p></div></div>
+   <p id="rblurb"></p>
+   <div class="seg" id="rseg" role="img"></div>
+   <div class="legend" id="rleg"></div>
+   <div class="acts"><button id="rnext">Next unseen ▶</button><button id="rall">Whole region…</button><button id="rexp">Expand all</button></div>
+  </div>
+  <div class="win" id="tree" aria-label="Pages in this region"></div>
+ </div>
+
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 6px}
+.tabs button{padding:0 12px;border:2px solid #ffffff40;border-radius:5px;font-size:15px}
+.tabs button[aria-selected=true]{background:var(--red);border-color:var(--edge)}
+#qhelp{margin:4px 2px 8px;color:var(--dim);font-size:15px}
+.pb{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:6px 8px;border-radius:5px;line-height:1.25}
+.pb:hover{background:#ffffff17}
+.pb small{display:block;color:var(--dim);font-size:14px}
+#qh{font:clamp(17px,4.4vw,24px)/1.25 var(--px)}
+</style>
+ <div id="v-quests" class="view" hidden>
+  <div class="win pad">
+   <h1 id="qh">Quest log</h1>
+   <div class="tabs" id="qtabs" role="tablist"><button data-q="next" role="tab">Next up</button><button data-q="rumor" role="tab">Most linked</button><button data-q="later" role="tab">Later</button><button data-q="recent" role="tab">Recent</button></div>
+   <p id="qhelp"></p>
+   <div id="ql"></div>
+  </div>
+ </div>
+</section>
+</main>
+
+<style>
+.ovl{position:fixed;inset:0;z-index:50;display:grid;place-items:end center;background:#04061899;padding:10px max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.ovl[hidden]{display:none}
+.sh{width:min(100%,620px);max-height:calc(100% - 10px);overflow:hidden auto;padding:14px 16px 16px;animation:up .2s steps(4)}
+@media(min-width:900px){.ovl{place-items:center}}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.crumb{margin:0 0 4px;font-size:14px;color:var(--dim);line-height:1.3}
+#sht{font-size:24px;line-height:1.2}
+#shd{margin:6px 0 0;font-size:16px}
+.meta{margin:6px 0 10px;font-size:14px;color:var(--dim)}
+.red{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 14px;background:var(--red);border:2px solid var(--edge);border-radius:6px;color:#fff;text-decoration:none;font:12px var(--px);margin-bottom:12px}
+#shs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#shs button{display:flex;align-items:center;gap:8px;padding:5px 8px;text-align:left;border:2px solid #ffffff40;border-radius:6px;background:#0002;line-height:1.2}
+#shs button small{display:block;font-size:13px;color:var(--dim)}
+#shs button[aria-pressed=true]{border-color:var(--edge);background:#b8202a;box-shadow:inset 0 0 0 2px #ff8a8a}
+@media(max-width:440px){#shs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.nav2{display:flex;justify-content:space-between;gap:8px;margin:10px 0}
+.nav2 button{padding:0 12px;border:2px solid #ffffff40;border-radius:5px;background:#0002;font-size:15px}
+details{margin-top:6px;border-top:2px dashed #ffffff30;padding-top:4px}
+summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:16px}
+.lk{display:grid}
+.lk .pb{min-height:40px;padding:4px 6px}
+label.j{display:block;margin-top:10px;font-size:15px}
+textarea,input[type=text],input[type=search]{width:100%;font:16px/1.4 var(--tx);color:var(--ink);background:#060a3a;border:2px solid #ffffff60;border-radius:5px;padding:8px 10px;text-shadow:none}
+textarea{min-height:76px;resize:vertical}
+.row2{display:flex;justify-content:flex-end;margin-top:12px}
+.x{padding:0 16px;border:2px solid #ffffff60;border-radius:5px;font:11px var(--px)}
+</style>
+<div id="sheet" class="ovl" hidden>
+ <div class="win sh" role="dialog" aria-modal="true" aria-labelledby="sht">
+  <p class="crumb" id="shc"></p>
+  <h2 id="sht"></h2>
+  <p id="shd"></p>
+  <p class="meta" id="shm"></p>
+  <a class="red" id="sho" target="_blank" rel="noopener">Open the page ↗</a>
+  <div id="shs" role="group" aria-label="Status"></div>
+  <div class="nav2"><button id="shp">◀ Previous</button><button id="shn">Next unseen ▶</button></div>
+  <details id="shl"><summary></summary><div class="lk"></div></details>
+  <details id="shb"><summary></summary><div class="lk"></div></details>
+  <label class="j" for="shj">Journal (your notes on this page)</label>
+  <textarea id="shj" maxlength="2000"></textarea>
+  <div class="row2"><button class="x" data-close>Close</button></div>
+ </div>
+</div>
+
+<div id="find" class="ovl" hidden>
+ <div class="win sh" role="dialog" aria-modal="true" aria-labelledby="fqh">
+  <h2 id="fqh" style="font:13px var(--px);margin-bottom:8px">Find a page</h2>
+  <input id="fq" type="search" placeholder="Try webhook, merge or queue mode" autocomplete="off">
+  <div id="fr" style="margin-top:8px"></div>
+  <div class="row2"><button class="x" data-close>Close</button></div>
+ </div>
+</div>
+
+<style>
+#menu h3{font:11px var(--px);color:var(--gold);margin:16px 0 6px}
+#menu ul{margin:0;padding-left:20px;font-size:15px}
+#menu .acts{margin-top:6px}
+.lg{display:grid;gap:4px;font-size:15px}
+.lg span{display:flex;align-items:center;gap:8px}
+.lg small{color:var(--dim)}
+#msync{color:var(--dim);font-size:14px;margin:6px 0 0}
+.danger{border-color:#ff8a8a!important;color:#ffd0d0}
+#hgrid{position:relative;width:min(400px,100%);aspect-ratio:80/72;margin:4px auto 8px;background:repeating-conic-gradient(#26306e 0 25%,#1b2354 0 50%) 0 0/16px 16px;border:2px solid #ffffff40}
+#hgrid img{display:block;width:100%;height:100%;image-rendering:pixelated}
+#hgrid::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#ffffff38 1px,transparent 1px) 0 0/20% 100%,linear-gradient(#ffffff38 1px,transparent 1px) 0 0/100% 33.333%}
+#scard{display:block;width:100%;height:auto;border:2px solid #ffffff40;background:#0d0f2b}
+</style>
+<div id="menu" class="ovl" hidden>
+ <div class="win sh" role="dialog" aria-modal="true" aria-labelledby="mh">
+  <h2 id="mh" style="font:14px var(--px)">Menu</h2>
+  <label for="pname" style="display:block;margin:12px 0 4px;font-size:15px">Your name</label>
+  <input id="pname" type="text" maxlength="18" autocomplete="off">
+  <div class="acts"><button id="msnd" aria-pressed="true">Sound effects: on</button><button id="mamb" aria-pressed="true">Ambience: on</button></div>
+  <div class="acts" style="margin-top:6px"><button id="mhero">Hero sprite…</button><button id="mshare">Share my journey…</button></div>
+  <p id="msync">Saved on this device.</p>
+  <h3>How to play</h3>
+  <ul>
+   <li>Walk in eight directions with the thumbstick, the arrow keys or WASD (A and D step sideways). Turn the camera with Q and E, the ↶ ↷ buttons or a sideways swipe; tap the compass to face north. Tap a landmark, its label or a spot on the minimap to travel there.</li>
+   <li>Press A or Enter beside a landmark to open its skill tree. Each node is one page of the site.</li>
+   <li>Open a page, read it, then set its status. Use Next unseen to keep going in the site's own order.</li>
+   <li>Charted counts every page you have made a call on. Fog lifts from a region as you chart it.</li>
+   <li>A region of reference pages, such as one page per app, is a codex. Mark it Reference from Whole region… and open pages only when you need them.</li>
+   <li>Worlds holds every site you are learning. Import a sitemap to add one; your level carries across all of them.</li>
+  </ul>
+  <h3>Statuses</h3>
+  <div class="lg" id="mleg"></div>
+  <h3>Backup</h3>
+  <div class="acts"><button id="mcopy">Copy backup</button></div>
+  <details><summary>Restore from a backup</summary><textarea id="mrest" placeholder="Paste a backup here"></textarea><div class="acts"><button id="mrbtn">Restore</button></div></details>
+  <h3>Start over</h3>
+  <div class="acts"><button id="mreset" class="danger">Reset all progress</button></div>
+  <div style="margin-top:14px"><claude-share></claude-share></div>
+  <div class="row2"><button class="x" data-close>Close</button></div>
+ </div>
+</div>
+
+<style>
+.wc{display:grid;gap:6px;padding:10px;border:2px solid #ffffff30;border-radius:6px;background:#0002;margin-bottom:8px}
+.wc.on{border-color:var(--gold)}
+.wc b{font-weight:400;font-size:19px;display:block;line-height:1.25}
+.wc small{display:block;color:var(--dim);font-size:14px}
+.wc .bar{height:10px;margin-top:4px}
+.wc .acts button{font-size:14px}
+#imv{white-space:pre-line}
+#imv a{color:#9fe8ff;word-break:break-all}
+.chk{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:15px;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--red)}
+input[type=file]{font:15px var(--tx);color:var(--ink);max-width:100%}
+input[type=file]::file-selector-button{font:11px var(--px);color:#fff;background:var(--red);border:2px solid var(--edge);border-radius:5px;padding:10px 12px;margin-right:10px;cursor:pointer}
+.go:disabled{opacity:.45;cursor:not-allowed}
+.acts .go{flex:0 1 auto;max-width:100%;line-height:1.6;padding:6px 12px;text-align:center}
+</style>
+<div id="worlds" class="ovl" hidden>
+ <div class="win sh" role="dialog" aria-modal="true" aria-labelledby="wh">
+  <h2 id="wh" style="font:14px var(--px)">Worlds</h2>
+  <p class="meta">Every site you learn is its own world with its own land, regions and fog. Your adventurer's level and XP carry across all of them.</p>
+  <div class="acts" style="margin-bottom:10px"><button id="wimp" class="go">Import a sitemap as a new world</button></div>
+  <div id="wl"></div>
+  <div class="row2"><button class="x" data-close>Close</button></div>
+ </div>
+</div>
+
+<div id="imp" class="ovl" hidden>
+ <div class="win sh" role="dialog" aria-modal="true" aria-labelledby="imh">
+  <h2 id="imh" style="font:13px/1.5 var(--px)">Import a sitemap</h2>
+  <p class="meta">Add a sitemap.xml (or .xml.gz), an llms.txt, a plain list of URLs, or a world you exported from here (.zip). If a site splits its sitemap into parts, choose all the files at once.</p>
+  <label class="j" for="imf">Files</label>
+  <input id="imf" type="file" multiple accept=".xml,.gz,.txt,.md,.zip,text/xml,application/xml,text/plain,application/zip">
+  <label class="j" for="imt">Or paste it here</label>
+  <textarea id="imt" placeholder="&lt;urlset&gt;… or one URL per line"></textarea>
+  <div class="nm"><label class="j" for="imn">World name</label><input id="imn" type="text" maxlength="40" autocomplete="off"></div>
+  <label class="chk" id="imsw" hidden><input id="ims" type="checkbox" checked><span id="imsl">Use the statuses saved in the file</span></label>
+  <p id="imv" class="meta" aria-live="polite"></p>
+  <div class="acts"><button id="imgo" class="go" disabled>Create world</button></div>
+  <div class="row2"><button class="x" data-close>Close</button></div>
+ </div>
+</div>
+
+<div id="hero" class="ovl" hidden>
+ <div class="win sh" role="dialog" aria-modal="true" aria-labelledby="hh">
+  <h2 id="hh" style="font:13px/1.5 var(--px)">Hero sprite</h2>
+  <p class="meta">Every pose lives in one PNG sheet. Export it, edit it in any pixel editor, then import it back. Your hero stays on this device, and you can send the PNG to a friend.</p>
+  <div id="hgrid"><img id="hprev" alt="Hero sprite sheet: five views across, three frames down"></div>
+  <p class="meta">Left to right: back, back three-quarter, side (faces right), front three-quarter, front. Top to bottom: standing, step, step. Facing left is mirrored from the right-facing views. Each cell is 32×48 pixels, so the sheet is 160×144 with a transparent background. A larger sheet works if it is an exact multiple, such as 640×576.</p>
+  <div class="acts"><button id="hexp" class="go">Export sheet</button><button id="himp" class="go">Import sheet…</button><button id="hrst">Reset to default</button></div>
+  <input id="hfile" type="file" accept="image/png" hidden>
+  <p class="meta" id="hmsg" role="status" aria-live="polite"></p>
+  <div class="row2"><button class="x" data-close>Close</button></div>
+ </div>
+</div>
+<div id="share" class="ovl" hidden>
+ <div class="win sh" role="dialog" aria-modal="true" aria-labelledby="shh">
+  <h2 id="shh" style="font:13px/1.5 var(--px)">Share my journey</h2>
+  <img id="scard" alt="Your learning journey card">
+  <label style="display:flex;gap:8px;align-items:center;margin:10px 0 6px;font-size:15px"><input type="checkbox" id="sname" checked> Show my name</label>
+  <div class="acts"><button id="sdl" class="go">Download PNG</button><button id="scp" class="go" hidden>Copy image</button><button id="ssh" class="go" hidden>Share…</button></div>
+  <p class="meta" id="smsg">1200 × 630, the size LinkedIn and other social sites show best. If the download is blocked, press and hold the picture to save it.</p>
+  <div class="row2"><button class="x" data-close>Close</button></div>
+ </div>
+</div>
+<div id="expo" class="ovl" hidden>
+ <div class="win sh" role="dialog" aria-modal="true" aria-labelledby="exh">
+  <h2 id="exh" style="font:13px/1.5 var(--px)">Export sitemap</h2>
+  <p class="meta" id="exn"></p>
+  <textarea id="ext" readonly style="min-height:200px;font-size:13px"></textarea>
+  <div class="acts" style="margin-top:8px"><button id="excopy" class="go">Copy</button></div>
+  <div class="row2"><button class="x" data-close>Close</button></div>
+ </div>
+</div>
+
+<div id="bm" class="ovl" hidden>
+ <div class="win sh" role="dialog" aria-modal="true" aria-labelledby="bmt">
+  <h2 id="bmt" style="font-size:22px;line-height:1.2"></h2>
+  <p id="bmp" class="meta"></p>
+  <div class="acts" id="bma" style="display:grid"></div>
+  <div class="row2"><button class="x" data-close>Close</button></div>
+ </div>
+</div>
+
+<div id="ask" class="ovl" hidden>
+ <div class="win sh" role="alertdialog" aria-modal="true" aria-labelledby="askt">
+  <p id="askt" style="margin:0 0 12px;font-size:18px"></p>
+  <div class="acts"><button id="asky" class="danger"></button><button data-close>Keep it</button></div>
+ </div>
+</div>
+
+<style>
+#toasts{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;display:grid;gap:6px;width:min(92vw,420px);pointer-events:none}
+.toast{display:flex;align-items:center;gap:10px;padding:6px 8px 6px 12px;pointer-events:auto;animation:up .2s steps(3)}
+.toast span{flex:1;font-size:15px}
+.toast button{flex:none;padding:0 12px;border:2px solid var(--edge);border-radius:5px;font:11px var(--px);min-height:40px}
+#banner{position:fixed;inset:0;z-index:70;display:grid;place-items:center;pointer-events:none}
+#banner[hidden]{display:none}
+#banner .win{padding:16px 24px;text-align:center;animation:pop .5s steps(5)}
+#bt{display:block;font:clamp(16px,5vw,26px)/1.4 var(--px);color:var(--gold)}
+#bs{font-size:18px}
+@keyframes pop{0%{transform:scale(.4)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
+</style>
+<div id="toasts" aria-live="polite"></div>
+<div id="banner" hidden><div class="win"><b id="bt"></b><span id="bs"></span></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const xesc=s=>String(s).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- landmark archetypes: where each sits on the land ---------- */
+const ARCH={
+ village:{x:256,y:432,roof:'#e0483e',names:['Hearth Village','Mossbrook','Lanternfield']},
+ build:{x:160,y:362,roof:'#e08a2e',names:['Workshop Keep','Gearhold','Tinker Keep']},
+ connect:{x:352,y:354,roof:'#3f6fe0',names:['Bridgeport','Harborlink','Rivermeet']},
+ forge:{x:256,y:276,roof:'#a0522d',names:['Node Forge','Emberworks','Anvilmere']},
+ spire:{x:102,y:244,roof:'#7a52e0',names:['Crystal Spire','Prism Peak','Glimmerspire']},
+ codex:{x:406,y:238,roof:'#2aa88a',names:['Grand Codex','Archive Hall','Scroll Vault']},
+ bastion:{x:156,y:150,roof:'#8a8fa8',names:['Iron Bastion','Stonewatch','Rampart Hold']},
+ citadel:{x:356,y:142,roof:'#3f6fe0',names:['Crown Citadel','Highcourt','Regal Hold']},
+ tower:{x:256,y:66,roof:'#c0396b',names:['Lore Tower','Far Watch','Old Beacon']}};
+const GEN_ORDER=['village','build','connect','forge','spire','bastion','citadel','tower'];
+const N8N={REG:[
+ {a:'village',n:'Hearth Village',real:'Get started',tier:'Main path',blurb:'Where every journey starts: choosing Cloud or self-hosting, your first workflow and agent, the learning paths and the glossary.'},
+ {a:'build',n:'Workshop Keep',real:'Build',tier:'Main path',blurb:'The heart of n8n: understanding workflows, flow logic, working with data, code, agents, AI and apps.'},
+ {a:'connect',n:'Bridgeport',real:'Connect',tier:'Main path',blurb:'Drive n8n from outside: the public API, the CLI, the Workflow SDK, MCP servers, and building your own nodes.'},
+ {a:'forge',n:'Node Forge',real:'Nodes: core',tier:'Main path',blurb:'How nodes work, the built-in core nodes such as HTTP Request, Code and Merge, and community nodes.'},
+ {a:'spire',n:'Crystal Spire',real:'Nodes: AI cluster',tier:'AI path',blurb:'Cluster nodes for AI: root nodes like the AI Agent and chains, plus the models, memory, tools and vector stores they use.'},
+ {a:'codex',n:'Grand Codex',real:'Nodes: apps and credentials',tier:'Look up when needed',blurb:'One page per app node, trigger node and credential. Mark them Reference and open one when a workflow needs it.'},
+ {a:'bastion',n:'Iron Bastion',real:'Deploy',tier:'Side path',blurb:'n8n Cloud and self-hosting: installing, configuring, scaling and updating your instance.'},
+ {a:'citadel',n:'Crown Citadel',real:'Administer',tier:'Side path',blurb:'Feature availability, users and access, policies and limits, environments, credential management, logging and monitoring.'},
+ {a:'tower',n:'Lore Tower',real:'Privacy, license, changelog, contributing',tier:'Lore',blurb:'The fine print and the history: privacy and security, the license, release notes and migration guides, and how to contribute.'}],
+ ROADS:[[0,1],[0,2],[0,6],[1,3],[2,3],[3,4],[3,5],[6,7],[7,8]],ROUTE:[0,1,2,3,4,6,7,8,5]};
+const CODES=['l','s','r','b','x','0'];
+const NAMES={l:'Learned',s:'Skimmed',r:'Reference',b:'Later',x:'Skipped','0':'Unseen'};
+const HELP={l:'Understood it',s:'Read it quickly',r:'Look up when needed',b:'Come back to it',x:'Not for me','0':'Not looked at yet'};
+const COL={l:'#ffd23f',s:'#5cc8ff',r:'#3ee0a8',b:'#ff7ab6',x:'#9a9aa8','0':'#3a4176'};
+const XP={l:10,s:3,r:1};
+const STN={l:'learned',s:'skimmed',r:'reference',b:'later',x:'skipped'},QST={learned:'l',skimmed:'s',reference:'r',later:'b',skipped:'x'};
+const QNS='https://claude.ai/ns/docs-quest-map/1';
+const TITLES=[[1,'Wanderer'],[3,'Apprentice Wirer'],[5,'Trigger Squire'],[8,'Node Smith'],[12,'Flow Weaver'],[16,'Expression Sage'],[21,'Agent Knight'],[27,'Workflow Warden'],[33,'Automaton Lord']];
+const PFX='dq1.',F5=['s','n','o','t','w'],blank=()=>({s:{},n:{},o:{},t:{},w:{}});
+
+let WID='n8n',REG=[],ROADS=[],ROUTE=[],SEED=0,NB=8,D=null,n8nData=null;
+let N=0,kids,roots,regPages,depth,outE,inE,hub,ORDER,pos,TL,keyIdx,subTot,subDone,cnt=[],isV=()=>false;
+let st=blank(),prefs={name:'Traveler',snd:1,cur:'n8n',xpBy:{},chBy:{},pos:{}};
+let worlds={n8n:{id:'n8n',name:'n8n docs',builtin:1,n:1468,nb:8}};
+const open=new Set(),lim=new Map();let curReg=-1,shI=-1,undo=null,lastI=-1,qtab='next',busyWorld=false;
+const Hr={x:256,y:478,a:0};
+
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(PFX+k)||'null')}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(PFX+k,JSON.stringify(v));return true}catch(e){return false}};
+const lsDel=k=>{try{localStorage.removeItem(PFX+k)}catch(e){}};
+{const p=lsGet('prefs');if(p&&typeof p==='object')for(const k in prefs)if(p[k]!==undefined&&typeof p[k]===typeof prefs[k])prefs[k]=p[k];
+ const w=lsGet('worlds');if(w&&typeof w==='object')for(const id in w)if(id!=='n8n'&&w[id]&&typeof w[id].name==='string')worlds[id]=w[id]}
+let lsT=0;
+function saveLocal(){clearTimeout(lsT);lsT=setTimeout(()=>{if(D)prefs.pos[WID]={x:Math.round(Hr.x),y:Math.round(Hr.y),a:+Hr.a.toFixed(2),w:TW};lsSet('prefs',prefs);lsSet('worlds',worlds);if(D)lsSet('p.'+WID,st)},300)}
+const code=i=>isV(i)?'v':st.s[D.k[i]]||'0';
+const url=i=>D.u[i];
+function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return h>>>0}
+const keyOf=u=>fnv(u.replace(/^https?:\/\//i,'')).toString(36);
+const bucket=k=>parseInt(k.slice(-3),36)%NB;
+
+/* ---------- sound ---------- */
+let ac=null;
+function snd(notes,d=.07,v=.045){if(!prefs.snd)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t0=ac.currentTime+.01;notes.forEach((f,j)=>{const o=ac.createOscillator(),g=ac.createGain(),s=t0+j*d;o.type='square';o.frequency.value=f;g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.0008,s+d*.95);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d)})}catch(e){}}
+const SFX={tap:[[988],.035,.025],l:[[523,659,784,1047],.07],s:[[659,880],.06],r:[[587,740],.06],b:[[440,554],.07],x:[[330,247],.07],'0':[[392,330],.06],lv:[[523,659,784,1047,784,1047,1319],.09,.055],reg:[[392,523,659,784,1047,1319],.08,.055],arrive:[[784,988],.06,.03],no:[[196,165],.08,.035],world:[[262,392,523,659,784,1047],.1,.05]};
+const sfx=n=>{const s=SFX[n];if(s)snd(s[0],s[1],s[2])};
+
+/* ---------- ambience: wind, waves and the odd bird, all synthesised (no audio files) ---------- */
+let amb=null,ambT=0,gest=0;
+function noiseBuf(c){const n=c.sampleRate*2,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;return b}
+function lfo(c,hz,depth,target){const o=c.createOscillator(),g=c.createGain();o.frequency.value=hz;g.gain.value=depth;o.connect(g);g.connect(target);o.start();return o}
+function ambGraph(c,dest){
+ const m=c.createGain();m.gain.value=0;m.connect(dest);const nb=noiseBuf(c),srcs=[];
+ const layer=(type,f,q,base,hz,depth,fhz,fdepth)=>{const s=c.createBufferSource();s.buffer=nb;s.loop=true;const fl=c.createBiquadFilter();fl.type=type;fl.frequency.value=f;fl.Q.value=q;const g=c.createGain();g.gain.value=base;s.connect(fl);fl.connect(g);g.connect(m);srcs.push(s,lfo(c,hz,depth,g.gain),lfo(c,fhz,fdepth,fl.frequency));s.start(c.currentTime,Math.random()*1.5)};
+ layer('bandpass',420,.7,.05,.06,.035,.045,160);
+ layer('lowpass',500,.3,.035,.1,.03,.07,120);
+ layer('bandpass',1500,.9,.008,.13,.006,.05,300);
+ return{m,srcs}}
+function chirp(c,dest,t){const n=2+(Math.random()*3|0),f0=2200+Math.random()*1400;for(let j=0;j<n;j++){const o=c.createOscillator(),g=c.createGain(),s=t+j*.09;o.type='sine';o.frequency.setValueAtTime(f0*(1+j*.04),s);o.frequency.exponentialRampToValueAtTime(f0*(1.25+j*.04),s+.06);g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.012,s+.01);g.gain.exponentialRampToValueAtTime(.0005,s+.08);o.connect(g);g.connect(dest);o.start(s);o.stop(s+.1)}}
+function ambNext(){clearTimeout(ambT);ambT=setTimeout(()=>{if(amb&&ac)chirp(ac,amb.m,ac.currentTime+.02);if(amb)ambNext()},4000+Math.random()*7000)}
+function ambOn(){if(amb)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();amb=ambGraph(ac,ac.destination);amb.m.gain.setTargetAtTime(1.6,ac.currentTime,.8);ambNext()}catch(e){amb=null}}
+function ambOff(){clearTimeout(ambT);if(!amb)return;const a=amb;amb=null;try{a.m.gain.setTargetAtTime(0,ac.currentTime,.15);setTimeout(()=>{a.srcs.forEach(s=>{try{s.stop()}catch(e){}});try{a.m.disconnect()}catch(e){}},900)}catch(e){}}
+function ambSync(){prefs.amb!==0&&gest&&!document.hidden?ambOn():ambOff()}
+['pointerdown','pointerup','touchend','keydown','click'].forEach(e=>addEventListener(e,()=>{if(!gest){gest=1;ambSync()}},true));
+document.addEventListener('visibilitychange',ambSync);
+
+/* ---------- pixel sprites (original designs) ---------- */
+function cvs(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function fromRows(rows,pal){const w=Math.max(...rows.map(r=>r.length)),c=cvs(w,rows.length),x=c.getContext('2d');rows.forEach((r,y)=>{for(let i=0;i<r.length;i++){const p=pal[r[i]];if(p){x.fillStyle=p;x.fillRect(i,y,1,1)}}});return c}
+const O='#1b1530';
+const shadeHex=(h,f)=>{const n=parseInt(h.slice(1),16),c=v=>Math.max(0,Math.min(255,Math.round(v*f))).toString(16).padStart(2,'0');return '#'+c(n>>16)+c((n>>8)&255)+c(n&255)};
+function painter(c){const x=c.getContext('2d');const P=(col,a,b,w,h)=>{x.fillStyle=col;x.fillRect(a,b,w,h)};
+ const box=(a,b,w,h,L,M,K)=>{P(O,a-1,b-1,w+2,h+2);P(M,a,b,w,h);
+  if((M===SM||M===DM)&&w>3&&h>4){const m=shadeHex(M,.84);for(let yy=b+2,r=0;yy<b+h;yy+=3,r++){P(m,a,yy,w,1);for(let xx=a+(r&1?1:3);xx<a+w;xx+=4)P(m,xx,yy+1,1,2)}}
+  else if((M===PM||M===WM)&&h>4){const m=shadeHex(M,.9);for(let xx=a+2;xx<a+w-1;xx+=4)P(m,xx,b+1,1,h-2)}
+  P(L,a,b,1,h);const s=Math.max(1,w>>2);P(K,a+w-s,b,s,h)};
+ const roof=(a,b,w,col,dk,step=2)=>{const n=Math.ceil(w/step),c2=shadeHex(col,.86),hl=shadeHex(col,1.18);for(let i=0;i<n;i++){const ww=Math.min(w,step*(i+1));const xx=a+Math.floor((w-ww)/2);P(O,xx-1,b+i,ww+2,1);P(i%2?c2:col,xx,b+i,ww,1);P(hl,xx,b+i,1,1);const s=Math.max(1,ww>>2);P(dk,xx+ww-s,b+i,s,1)}P(O,a-1,b+n,w+2,1)};
+ const win=(a,b,lit)=>{P(O,a-1,b-1,4,4);P(lit?'#ffe27a':'#2a2350',a,b,2,2)};
+ const door=(a,b)=>{P(O,a-1,b-1,5,32-b);P('#6e4320',a,b,3,31-b)};
+ const merl=(a,b,w,col)=>{for(let i=0;i<w;i+=3){P(O,a+i-1,b-3,4,3);P(col,a+i,b-2,2,2)}};
+ const disc=(cx,cy,r,col)=>{x.fillStyle=col;const R=Math.floor(r);for(let dy=-R;dy<=R;dy++){const dx=Math.floor(Math.sqrt(r*r-dy*dy));x.fillRect(cx-dx,cy+dy,2*dx+1,1)}};
+ return {P,box,roof,win,door,merl,disc}}
+const SL='#ece9f6',SM='#b3aecb',SD='#77729c',DL='#a9a6bd',DM='#7c7996',DK='#504d6a',PL='#fff6dc',PM='#f0d9a8',PD='#c6a46e',WL='#e2aa6a',WM='#b0743a',WD='#6e4320';
+const GEMS={
+ '0':["....k....","...kdk...","..kd.dk..",".kd...dk.","kd.....dk",".kd...dk.","..kd.dk..","...kdk...","....k...."],
+ s:["....k....","...kek...","..keeek..",".keeeeek.","kccccccck",".kcwccck.","..kccck..","...kck...","....k...."],
+ l:["....k....","...kwk...","kkkkyykkk","kyyyyyyYk",".kyyyyYk.","..kyyyk..",".kyyYyyk.",".kyk.kYk.",".kk...kk."],
+ b:[".kkkk....",".kpppkk..",".kpppppk.",".kppPPk..",".kkkkk...",".k.......",".k.......",".k.......","kkk......"],
+ x:["kk.....kk","kgk...kgk",".kgk.kgk.","..kgkgk..","...kgk...","..kgkGk..",".kgk.kGk.","kgk...kGk","kk.....kk"],
+ r:[".kkkkkkk.","kCttttttk","kCtooottk","kCttttttk","kCtooottk","kCttttttk","kCooooook",".kkkkkkk.","........."],
+ v:["...kk....","kkkBkkkk.","kwwwwwwwk","kkkBkkkk.","...kBk...","...kBk...","...kBk...","..kkBkk..","..kkkkk.."]};
+const GPAL={k:O,d:'#9aa2cc',e:'#2a3480',c:'#5cc8ff',w:'#e2aa6a',y:'#ffd23f',Y:'#c99a10',p:'#ff7ab6',P:'#c24a86',g:'#d0d0de',G:'#8a8a9a',C:'#1a8a66',t:'#3ee0a8',o:'#fff6dc',B:'#8a5a2a'};
+GPAL.w='#ffffff';const GPALV={...GPAL,w:'#e2aa6a'};
+/*SPRITES:begin*/const SPR={"landmarks":{"village":[".........................a......","........................b.......",".......................c........","........................a.......",".......................d........","......................eee.......",".....................efffe......",".....................efffe......",".....................efghe......",".....................efihe......",".....................efghe......",".....................efghe......","....................ejkehe......","...................ejlmkee......","..................ejllmlke......",".................ejlmmmlkke.....",".......ee.......ejllmlllmkke....","......ejke.....ejlmmmlmmmkkke...",".....ejlmke...ejllmlllmlllkkke..","....ejllmlke.ellkkkkkkkkkkkkkke.","...ejlmmmlkkeeeeeeeeeeeeeeeeeee.","..ejllmlllmkke.enoooooooopppe...",".ejlmmmlmmmkkkeeneeeeoeeeeppe...","ejllmlllmlllkkkeneqqeoeqqeppe...","ellkkkkkkkkkkkkkeerreoerreppe...","eeeeeeeeeeeeeeeeeesseoesseppe...","..eeqqeoetttepeeneeeeoeeeeppe...","..eerreoetuuepeenvwvxoooopppe...","..eesseoetwuepeenoooooooopppe...","e.eeeeeoetuuepeenoooooooopppeee.","yeyppxpweeeeeyxypppppppppppyewye","zAzAeeeeeeeeAzAzAeeeeeeeeeAzAAzA"],"build":["...........eweeee...............","............eBCCCe..............","............eCCDDe..............","............eeeeee..............","............e...................","............e...........a.......","............e...................",".....eeeeeeeeeeeeeeee..c........",".....efgefgefgefgefge.d.........",".....eggeggeggeggeggeeee........",".....efffffffffffffeeEEEe.......",".....efggggggggghhheeEEEe.......",".....efiieFwwwwehhheeEGHe.......",".....efggeweeewehhheeEIHe.......",".....efggwweFewwhhheeEGHe.......",".....efiieweeewehhheeEGHe.......",".....efigewwwwJehhheeEIHe.......",".....efffffffffffffeeHHHee......",".....efiiiiiiiiihhheeeeeKLe.....",".....efggigggigghhhe..eKMNLe....",".....efggggggggghhhe.eKMMNMLe...",".....efiriiiiiiirhheeKMNNNMLLew.",".....efieggigggiehheKMMNMMMNsLe.",".....efgegggggggeheKMNNNMNNNLLLe",".....efieieeeeeeeheMMLLLLLLLLLLL","eeeeeefggiettttehheeeeeeeeeeeeee","eOOOOefgggetuuuehhheOeqqePttPuue","eJJJJefiiietuuuehhheOerrePJJJuue","eOtPuefiggetuwuehhheOessePuuuuue","eJJJJefgggetuuuehhheOeeeePuuuuue","eyuuuehhyheeeeeehhhyuuuuuuuuuuuy","AzAeeeeAzAeeeieeeiAzAeeeeeeeeeAz"],"connect":[".............elllle.............","...........eeeeeeeeee...........","..........eqeqqBqqqeqe..........","...........eeqqqrqqee...........","............eBBBBBBe............","............eBQQQQRe............","............eSllllle............","............eSllllle............","............eBQQQQRe............","............eBQQQQRe............","............eSllllle............","............eSllllle............","............eBQQQQRe............","...........egggggggge...........","eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","eheeheeheeheeheeheeheeheeheeheeh","ffffffffffffffffffffffffffffffff","fggggggggggggggggggggggghhhhhhhh","hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh","eeeeeeeehhffffffffffffhheeeeeeee","..efffffgggTTTTTTTTTTgggfffffe..","..efggghgTTTTTTTTTTTTTTgfggghe..","..efiiihTTTTTTTTTTTTTTTTfiiihe..","..efggihUUUUUUUUUUUUUUUUfggihe..","eeefggghUUUUUUUUUUUUUUUUfgggheee","VVefiiiheVVVVVVVVVVVVVVefiiiheVV","VVefiggheVWWWWVVVVVVVVVefiggheVV","VVefgggheVVVBVVVVVVVVVVefgggheVV","VVefiiiheVVVVVVVVVVVWWWefiiiheVV","UUefggiheUUUUUUUUUUUUUUefggiheUU","UUehhhhheWWUUUUUUUUUUUUehhhhheUU","UUeeeeeeeUUUUUUUUUWWWWWeeeeeeeUU"],"forge":[".....................b..........","....................d.X.........","...................X............",".................eeeeeee........",".................eEEEEEe........",".................eGGGGGe........",".................eEGGGHe........",".................eEIIIHe........",".................eEGGIHe........",".................eEGGGHe........",".................eEIIIHe........",".................eEIGGHe........",".................eEGGGHe........","..........eee....eEIIIHe........","........eeYZ0e...eEGGIHe........",".......eYZ1110ee.eEGGGHe........",".....eeYZZ1ZZZ00eeEIIIHe........","....eYZ111Z111000eEIGGHe........","..eeYZZ1ZZZ1ZZZ1000eGGHe........",".eYZ111Z111Z111Z0000eHHe........","eZZ0000000000000000000ee..2.....","eeeeeeeeeeeeeeeeeeeeeee.....s...","..eOOOOOOOOOOOOOOOOOe..w........","..eOtPteeeeeeeetuuuue.........F.","..eOtPteqqqqqqetuuuueeeeeeeeeeee","..eOtPteqqqqqqetuuuu333333333333","..eOtPterrFFrretuuuuee44444444ee","..eOtPterrFFrretuuuue.eeOOOOOe..","..eOtPte22FF22etuuuue..eOtPtue..",".eeOtPte222222etuuuue..eOtPtue.e","eyeuuuue222222euuuuuye.euuuuueey","AzAeeeeeeeeeeeeeeeeAzAeeeeeeeeAz"],"spire":["................................","...............eee..............","..............e567e.e...........","..............e567ee8e..........","....e........e556778B8e.........","...e8e.......e55677e8e..........","..e8B8e.....e5B5B777e...........","...e8e......e5556777e......e....","....e......e555567777e....e8e...","...........e555567777e...e8B8e..","..........e55555B77777e...e8e...","..........e55555677777e....e....",".......eeee55B55677777e.........","......e567e55595677777e.........","......e567e55555B77777e.........",".....e5567e55555677777e.eee.....",".....e5567e55555677777ee567e....","....e555B7e55555677777ee567e....","....e55567e55555B77777e55677e...","....e55567e55555677777e55677e...","....e55567e55555677777e55B77e...","....e555B7e55555677777e55677e...","....e55567e55555B77777e55677e...","....e55567e55555677777e55677e...","....e55567e55555677777e55B77e...","..eeeeeeeeeeeeeeeeeeeeeeeeeeee..","..eEEEEEEEEEEEEEEEEEEEEEEEEEEe..","..eEGGGGGGGGGGGGGGGGGGGHHHHHHe..","..eEIII!IIII!IIII!IIII!HHHHHHe..","..eEGGIGGGIGGGIGGGIGGGIHHHHHHe..","..eHHHHHHHHHHHHHHHHHHHHHHHHHHe..","..eeeeeeeeeeeeeeeeeeeeeeeeeeee.."],"codex":["................................","................................","..............eeee..............","............ee#$$%ee............","..........ee#$&&&$%%ee..........","........ee#$$&$$$&$%%%ee........","......ee#$&&&enneoe&%%%%ee......","....ee#$$&$$$enneoe$$%%%%%ee....","..ee#$&&&$&&&eeeeee&&$%%%%%%ee..",".e#$$&$$$&$$$&$$$&$$$&$%%%%%%%e.","e$$%%%%%%%%%%%%%%%%%%%%%%%%%%%%e","eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",".eBBBBBBBBBBBBBBBBBBBBBBBBBBBBe.",".efgggggggggggggggggggghhhhhhhe.",".ehhhhhhhhhhhhhhhhhhhhhhhhhhhhe.",".eeeeeeeeeeeeeeTTTeeeeeeeeeeeee.","..eggggggggggggTTTgggggggggggge.","...eBQQReeBQQReTTTeBQQReeBQQRe..","...eB*QReeB*QReeeTeB*QReeB*QRe..","...eB*QReeB*QReqqqeB*QReeB*QRe..","...eB*QReeB*QRerrreB*QReeB*QRe..","...eB*QReeB*QRerrreB*QReeB*QRe..","...eB*QReeB*QRerrreB*QReeB*QRe..","...eB*QReeB*QRerrreB*QReeB*QRe..","...eB*QReeB*QRerrreB*QReeB*QRe..","...eB*QReeB*QRerrreB*QReeB*QRe..","eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","effffffffffffffffffffffffffffffe","eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","ffffffffffffffffffffffffffffffff","fggggggggggggggggggggggghhhhhhhh","hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh"],"bastion":["................................","................................","................................","................................","................................","................................","eeeeeeeeee............eeeeeeeeee","eEGeEGeEGe............eEGeEGeEGe","eGGeGGeGGe............eGGeGGeGGe","eEEEEEEEEe............eEEEEEEEEe","eEGGGGGHHe............eEGGGGGHHe","eEIIIIIHHe............eEIIIIIHHe","eEeSllleHe............eEeSllleHe","eEeSllkeeeeeeeeeeeeeeeeeeSllkeHe","eEeSwwkeeEGeEGeEGeEGeEGeeSwwkeHe","eEeSwwkeeGGeGGeGGeGGeGGeeSwwkeHe","eEeSllkeeEEEEEEEEEEEEEEeeSllkeHe","eEeSllkeeEGGGGGGGGGGHHHeeSllkeHe","eEeSllkeeEIIIIIIIIIIHHHeeSllkeHe","eEeeeeeeeEGGIGGGIGGGHHHeeeeeeeHe","eEIIIIIHeEGeHHHHHHHHeHHeIIIIIHHe","eEIGGGIHeEqeTITITITIeqHeIGGGIHHe","eEGGeGGHeEseTITITITIesHeGGGeGHHe","eEIIeIIHeEGeIIIIIIIIeHHeIIIeIHHe","eEGGeGGHeEIeTITITITIeHHeGGIeGHHe","eEGGeGGHeEGeTITITITIeHHeGGGeGHHe","eEIIIIIHeEGeIIIIIIIIeHHeIIIIIHHe","eEIGGGIHeEIeTITITITIeHHeIGGGIHHe","eEGGGGGHeEIeTITITITIeHHeGGGGGHHe","eEIIIIIHeEGeIIIIIIIIeHHeIIIIIHHe","eHHHHHHHeHHeTITITITIeHHeHHHHHHHe","eeeeeeeeeeeeIeeeIeeeIeeeeeeeeeee"],"citadel":[".............eeeFee.............",".............eweFwe.............",".............ewlFwe.............",".............ewwwwe.............",".............eJJJJe.............","......e.......eeee........e.....",".....eweeee...e+-e.......eweeee.","......eB///e.e+/:-e.......eB///e","......e//--ee+//:/-e......e//--e","......eeeeee+/:::/--e.....eeeeee","......e...e+//:///:--e....e.....",".....ee..e+/:::/:::---e..ee.....","....e+-ee+//:///:///---ee+-e....","...e+/:e//--------------e/:-e...","..e+//:eFFFwwwwwwwwwwwwwe/:/-e..",".e//----efgggggggggghhhe------e.",".eeeeeeeefiiiiiiiiiihhheeeeeeee.","..efffffefeeeeggigeeeehefffffe..","..efggggefeqqeeeeeeqqehegggghe..","..eeeeeieferreeqqeerreheeeeehe..","..eeqqegefesseerreesseheeqqehe..","..eerregefeeeeesseeeeeheerrehe..","..eesseiefiiiieeeeiihhheessehe..","..eeeeegefggigggiggghhheeeeehe..","..efggggehhhhhhhhhhhhhhegggghe..","..efiiiiefiiietttteihhheiiiihe..","..efggigefiggetuuueghhheggighe..","..efggggefgggetuuueghhhegggghe..","..efiiiiefiiietuwueihhheiiiihe..","..efigggefggietuuueghhheiggghe..","..ehhhhhehhhheeeeeehhhhehhhhhe..","..eeeeeeeeeeeeeeeeeeeeeeeeeeee.."],"tower":["..............e;Fe..............",".............e;<=>e.............","............e;<<=<>e............","...........e;<===<>>e...........","..........e;<<=<<<=>>e..........",".........e<<>>>>>>>>>>e.........",".........eeeeeeeeeeeeee.........","..........effffffffffe..........","..........efggggggghhe..........","..........efiieeeeihhe..........","..........efggeqqeihhe..........","..........efggerreghheeeeeeee...","..........efiiesseihhee....e....","..........efigeeeeghheeeeeeee...","..........efggggggghhennnnnne...","..........efiieeeeihheoeeeeoe...","..........efggeqqeihheoeeeooe...","..........efggerreghheoeeeeoe...","..........efiiesseihheppppppe...","..........efigeeeeghheeeeeeee...",".........ehfghgghgghhehe........",".........eeeeeeeeeeeeee.........","........effffffffffffffe........",".........eefggggggghhee.........","..........efziiiiiihhe..........","..........ezieeeeeehhe..........","..........eygettttehhe..........","..........ezietuuuehhe..........","..........ezyetuwuehhe..........","........e.efzetuuuehhee..e......",".......eyeezheeeeeehheyeeye.....","......eAzAeeieeeieeeiAzAAzAe...."]},"palette":{"0":"#383552","1":"#524e6c","2":"#ff6a2a","3":"#dfe2ee","4":"#9a9cb4","5":"#c8fbff","6":"#6ab8ff","7":"#6a4fd0","8":"#8fe8ff","9":"#e8feff","a":"#e2e6f4","b":"#cfd4e6","c":"#d8dcec","d":"#eef1fa","e":"#1b1530","f":"#f1eff9","g":"#b8b3d0","h":"#7d78a0","i":"#a29dc2","j":"#ff8a6e","k":"#8f2430","l":"#e0483e","m":"#cb3a3c","n":"#fff6dc","o":"#f0d9a8","p":"#c6a46e","q":"#fff1a8","r":"#ffd25a","s":"#ff9f30","t":"#b0743a","u":"#6e4320","v":"#e8508a","w":"#ffd23f","x":"#ff7ab6","y":"#6fcf4a","z":"#3f9a32","A":"#2a6e28","B":"#ffffff","C":"#ff4f4f","D":"#b02222","E":"#a9a6bd","F":"#fff0a0","G":"#7c7996","H":"#504d6a","I":"#6a6788","J":"#c99a10","K":"#ffbb55","L":"#8a4e18","M":"#e08a2e","N":"#c97424","O":"#e2aa6a","P":"#98602c","Q":"#f2f2f6","R":"#c4c4d8","S":"#ff7a63","T":"#2a2350","U":"#2d68bd","V":"#3a80dc","W":"#82c6f8","X":"#dfe3ef","Y":"#8d8aa8","Z":"#5e5a78","!":"#7ef0ff","#":"#6ae6c4","$":"#2aa88a","%":"#14634f","&":"#239578","*":"#e0e0ec","+":"#8fb4ff","-":"#233b85","/":"#3f6fe0",":":"#365fc8",";":"#ff86b2","<":"#c0396b","=":"#ac3060",">":"#701b40"},"hero":{"palette":{"1":"#c7a4ff","2":"#9a6be0","3":"#7a47c2","4":"#56308f","5":"#3a2068","o":"#17122a","h":"#262636","m":"#4b4f78","s":"#101018","w":"#f6f8ff","k":"#f0b98d","K":"#ffd9b8","j":"#c98863","J":"#8f4f45","e":"#1a1428","x":"#f3f1ff","g":"#3fb36a","G":"#8fe3a0","W":"#f3f1ff","V":"#cfcbe6","U":"#9d98bd","B":"#2c2740","N":"#46405f","Z":"#17142a","S":"#d9dcec","a":"#8fe3a0","b":"#3fb36a","c":"#237a4a"},"views":{"back":{"frames":[["................................","................................","................................","............oooooooo............","..........oommmmmhmhoo..........",".........ommhhhhhhhhmho.........","........omhhhmmhhmmhhhmo........",".......omhhhmhhshhhmwhhho.......",".......omhhhshhshhhwwhhho.......","......omhshhhshshhhwhhshmo......","......omhhshhshshhhwhhshho......","......omhhshhshshhswhshhho......","......omhhshhshshhwhshhhho......","......ojhhhshshshhwhshhhjo......","......ojhhhhshsshhwhshhhjo......","......ojohhhshsshhwshhhojo......",".......o.ohhshsshwshhho.o.......","..........ohhshhhwshho..........","...........ojabbbbbjo...........","...........ojbcccccjo...........","...........obhshhhhbo...........","...........ochhhhhmco.ooooooo...",".......ooooUWhswhsmWVoNNNNVWWo..","....ooo4433UWhhwhhmWV3BBBBNNNo..","...o3332233UWhswhmVWVbaBBBBBNo..","...o443223333hhwsmcbbaBBBBBBNo..","...o443224333hswhmbba1ZZZZZZBo..","...o443224333hhwhbba33244322o...","...o443224333hshbba333244322o...","...o443224433hhWWa3333244322o...","...oUWWWW4433cWbbW33322VWWWWo...","...oBBBBbbbbbaaWW333322BBBBBo...","...oBBBBcccccbNNNNNNNNNBBBBBo...","...ojjkkKBBBBBBBBBBBBBBjjkkKo...","...ojjkkk44333333333322jjkkko...","...ojjjjj44333355333322jjjjjo...","....ooooo44333355333322ooooo....","........o44333355333322o........","........o44ccccccccccbbo........",".........ooNBBBooNBBBoo.........","..........oNBBBooNBBBo..........","..........oNBBBooNBBBo..........",".........oVWWWUooVWWWUo.........",".........oNZZZZooNZZZZo.........",".........oNZZZZooNZZZZo.........",".........oNZZZZooNZZZZo.........",".........oZNZZZooZNZZZo.........","..........ooooo..ooooo.........."],["................................","................................","................................","................................","............oooooooo............","..........oommmmmhmhoo..........",".........ommhhhhhhhhmho.........","........omhhhmmhhmmhhhmo........",".......omhhhmhhshhhmwhhho.......",".......omhhhshhshhhwwhhho.......","......omhshhhshshhhwhhshmo......","......omhhshhshshhhwhhshho......","......omhhshhshshhswhshhho......","......omhhshhshshhwhshhhho......","......ojhhhshshshhwhshhhjo......","......ojhhhhshsshhwhshhhjo......","......ojohhhshsshhwshhhojo......",".......o.ohhshsshwshhho.o.......","..........ohhshhhwshho..........","...........ojabbbbbjo...........","...........ojbcccccjo...........","...........obhshhhhbo...........","...........ochhhhhmco.ooooooo...",".......ooooUWhswhsmWVoNNNNVWWo..","....ooo4433UWhhwhhmWV3BBBBNNNo..","...o3332233UWhswhmVWVbaBBBBBNo..","...o443223333hhwsmcbbaBBBBBBNo..","...o4432243333hswhmba1ZZZZZZBo..","...o4432243333hhwhba33244322o...","...o4432243333hshba333244322o...","...o4432244333chha3333244322o...","...oUWWWW4433cWbbW33322VWWWWo...","...oBBBBbbbbbaaWW333322BBBBBo...","...ojjkkcccccbNNNNNNNNNBBBBBo...","...ojjkkkBBBBBBBBBBBBBBooooo....","...ojjjjj44333333333322jjkkKo...","....ooooo44333355333322jjkkko...","........o44333355333322jjjjjo...","........o44333355333322ooooo....","........o44ccccccccccbbo........",".........ooNBBBooNBBBoo.........","..........oNBBBooVWWWUo.........",".........oVWWWUooNZZZZo.........",".........oNZZZZooNZZZZo.........",".........oNZZZZooNZZZZo.........",".........oNZZZZooZNZZZo.........",".........oZNZZZo.ooooo..........","..........ooooo................."],["................................","................................","................................","................................","............oooooooo............","..........oommmmmhmhoo..........",".........ommhhhhhhhhmho.........","........omhhhmmhhmmhhhmo........",".......omhhhmhhshhhmwhhho.......",".......omhhhshhshhhwwhhho.......","......omhshhhshshhhwhhshmo......","......omhhshhshshhhwhhshho......","......omhhshhshshhswhshhho......","......omhhshhshshhwhshhhho......","......ojhhhshshshhwhshhhjo......","......ojhhhhshsshhwhshhhjo......","......ojohhhshsshhwshhhojo......",".......o.ohhshsshwshhho.o.......","..........ohhshhhwshho..........","...........ojabbbbbjo...........","...........ojbcccccjo...........","...........obhshhhhbo...........","...........ochhhhhmco.ooooooo...",".......ooooUWhswhsmWVoNNNNVWWo..","....ooo4433UWhhwhhmWV3BBBBNNNo..","...o3332233UhswhmVVWVbaBBBBBNo..","...o44322333hhwsm3cbbaBBBBBBNo..","...o44322433hswhmcbba1ZZZZZZBo..","...o4432243hhwh3cbba33244322o...","...o4432243hsh3cbba333244322o...","...o4432244hh3cWWa3333244322o...","...oUWWWW4433cWbbW33322VWWWWo...","...oBBBBbbbbbaaWW333322BBBBBo...","...oBBBBcccccbNNNNNNNNNjjkkKo...","....oooooBBBBBBBBBBBBBBjjkkko...","...ojjkkK44333333333322jjjjjo...","...ojjkkk44333355333322ooooo....","...ojjjjj44333355333322o........","....ooooo44333355333322o........","........o44ccccccccccbbo........",".........ooNBBBooNBBBoo.........",".........oVWWWUooNBBBo..........",".........oNZZZZooVWWWUo.........",".........oNZZZZooNZZZZo.........",".........oNZZZZooNZZZZo.........",".........oZNZZZooNZZZZo.........","..........ooooo.oZNZZZo.........",".................ooooo.........."]]},"back3q":{"frames":[["................................","................................","................................",".............oooooooo...........","...........oommmmhmhmoo.........","..........ommhhhhhhhhhmo........",".........omhhhmmhhmmhhhho.......","........omhhhmhhshhhmwhhmo......","........omhhhshhshhhwwhhho......",".......omhshhhshshhhwhhshho.....",".......omhshhhshshhhwhshhho.....",".......omhhshhshshhswhshhho.....",".......omhhhshshshhwhhshho......",".......omhhhshshshhwhshkjo......","........ohhhshhsshhwshhkjo......",".........ohhhshsshhwshhkjo......","..........ohhhssshwsshooo.......","...........ohhshhhwsho..........","...........ojabbbbbjo...........","...........ojbcccccjo...........","...........obhshhhhbo...........",".....ooooooochhhhhmco.ooooooo...","....o444444UhswwhsmVooNNNNVWWo..","....o4444443hhwhmmWV33BBBBNNNo..","....o444444hswhsmVVVbaBBBBBBNo..","....o444444hhwhmccbba1BBBBBBNo..","....o444444hshccbbba11ZZZZZZBo..","....o444444hhcbbbba332244322o...","....oWWW4444cbWWWa3332244322o...","....oBBBbbbbaaabb33322o44322o...","....oBBBccccbNNWWW3322oVWWWWo...","....ojjjoBBBBBBNN33322oBBBBBo...","....ojjjo443333BBNNNNNoBBBBBo...","....ojjjo44333333BBBBBojjkkKo...",".....oooo4433335533322ojjkkko...","........o4433335533322ojjjjjo...","........o44cccc5533322oooooo....",".........oooNBBcc33322o.........","...........oNBBBocccbbo.........","...........oNBBBooNBBBo.........","..........oVWWWBooNBBBo.........","..........oNZZZUooNBBBo.........","..........oNZZZZooVWWWUo........","..........oNZZZZooNZZZZo........","..........oZNZZZooNZZZZo........","...........ooooZooNZZZZo........","...............o.oZNZZZo........","..................ooooo........."],["................................","................................","................................","................................",".............oooooooo...........","...........oommmmhmhmoo.........","..........ommhhhhhhhhhmo........",".........omhhhmmhhmmhhhho.......","........omhhhmhhshhhmwhhmo......","........omhhhshhshhhwwhhho......",".......omhshhhshshhhwhhshho.....",".......omhshhhshshhhwhshhho.....",".......omhhshhshshhswhshhho.....",".......omhhhshshshhwhhshho......",".......ohhhhshshshhwhshkjo......","........ohhhshhsshhwshhkjo......",".........ohhhshsshhwshhkjo......","..........ohhhssshwsshooo.......","...........ohhshhhwsho..........","...........ojabbbbbjo...........","...........ojbcccccjo...........","........oooobhshhhhbo...........",".....ooo444Uhhwhhhmco.ooooooo...","....o444444UhswhhsmVooNNNNVWWo..","....o4444443hhwhmmWV33BBBBNNNo..","....o4444444hswsmVVVbaBBBBBBNo..","....o4444444hhwhmcbba1BBBBBBNo..","....o4444444hshhbbba11ZZZZZZBo..","....o44444444hhbbba332244322o...","....oWWW4444cbWWWa3332244322o...","....oBBBbbbbaaabb33322o44322o...","....oBBBccccbNNWWW3322oVWWWWo...","....ojjjoBBBBBBNN33322oBBBBBo...","....ojjjo443333BBNNNNNoBBBBBo...","....ojjjo44333333BBBBBoooooo....",".....oooo4433335533322ojjkkKo...","........o4433335533322ojjkkko...","........o44cccc5533322ojjjjjo...",".........oooNBBcc33322oooooo....","...........oNBBBocccbbo.........","..........oVWWWBooNBBBo.........","..........oNZZZUooVWWWUo........","..........oNZZZZooNZZZZo........","..........oNZZZZooNZZZZo........","..........oZNZZZooNZZZZo........","...........ooooZooZNZZZo........","...............o..ooooo.........","................................"],["................................","................................","................................","................................",".............oooooooo...........","...........oommmmhmhmoo.........","..........ommhhhhhhhhhmo........",".........omhhhmmhhmmhhhho.......","........omhhhmhhshhhmwhhmo......","........omhhhshhshhhwwhhho......",".......omhshhhshshhhwhhshho.....",".......omhshhhshshhhwhshhho.....",".......omhhshhshshhswhshhho.....",".......omhhhshshshhwhhshho......",".......ohhhhshshshhwhshkjo......","........ohhhshhsshhwshhkjo......",".........ohhhshsshhwshhkjo......","..........ohhhssshwsshooo.......","...........ohhshhhwsho..........","...........ojabbbbbjo...........","...........ojbcccccjo...........","........oooobhshhhhbo...........",".....ooo444Uhhwhhhmco.ooooooo...","....o444444hswhhhsmVooNNNNVWWo..","....o444444hhwsmVmWV33BBBBNNNo..","....o44444hswhmm3VVVbaBBBBBBNo..","....o4444hhwh333ccbba1BBBBBBNo..","....o4444hsh33ccbbba11ZZZZZZBo..","....o4444hh44cbbbba332244322o...","....oWWW4444cbWWWa3332244322o...","....oBBBbbbbaaabb33322o44322o...","....oBBBccccbNNWWW3322oVWWWWo...","....ojjjoBBBBBBNN33322oBBBBBo...","....ojjjo443333BBNNNNNojjkkKo...","....ojjjo44333333BBBBBojjkkko...",".....oooo4433335533322ojjjjjo...","........o4433335533322oooooo....","........o44cccc5533322o.........",".........oooNBBcc33322o.........","..........oVWWWBocccbbo.........","..........oNZZZUooNBBBo.........","..........oNZZZZooNBBBo.........","..........oNZZZZooVWWWUo........","..........oZNZZZooNZZZZo........","...........ooooZooNZZZZo........","...............o.oNZZZZo........",".................oZNZZZo........","..................ooooo........."]]},"side":{"frames":[["................................","................................","................................","............ooooooo.............","..........oommmmmhmoo...........",".........ommhhhmmhhhmo..........","........omhhmmmhhhhhhho.........",".......omhhhhhhhhmmmhhmo........","......omhhhhwwwwwwwwwhhho.......","......omhhhwhhhhhhhhwwhoo.......","......omhhwsssssssshhhkkko......","......omhhwhhhhhhhhhhkkkko......","......omhhwhhssshhhhkkkkko......","......omhwssshhhhhhkkeeeko......","......ohhwhhhshjjkkkkxgeko......",".......ohwssshhjjkkkkgGkko......",".......ohshhhhhjjjjkkkkkkko.....",".......ohhhhhooookkkkhhhhko.....","......oabbboo..ojkkkkhJJJo......",".....oobccco..ojkkkkhhhhho......","....obhhhho.oojkkkkkwhhho.......","....ochwhsoojjkkkkkkwhho........",".....ohwhhoWWVNNNNWUooo.........",".....ohwhs2NBBBBBBWU44o.........","....ohwhho2NBBBBBBVU44o.........","....ohwhso2NBBBBBB3344o.........","....ohwhoo2BZZZZZZ3344o.........","....ohwhoo223223443344o.........","....ohho.o22322344c344o.........","....oho..o22322344bc44o.........",".....o...o223WWWWVbbc4o.........",".........o223BBBBBabbco.........",".........oNNNBBBBBNWSSo.........",".........oBBBKkkjjBSSUo.........",".........o223kkkjj3344o.........",".........o223jjjjj5544o.........",".........o223333335544o.........",".........o223333335544o.........",".........obbcccccc5544o.........","..........ooooNBBBoooo..........",".............oNBBBo.............",".............oNBBBo.............",".............oWWWWo.............",".............oNZZZo.............",".............oNZZZoo............",".............oZZZZNNo...........",".............oZZZZZZo...........","..............oooooo............"],["................................","................................","................................","................................","............ooooooo.............","..........oommmmmhmoo...........",".........ommhhhmmhhhmo..........","........omhhmmmhhhhhhho.........",".......omhhhhhhhhmmmhhmo........","......omhhhhwwwwwwwwwhhho.......","......omhhhwhhhhhhhhwwhoo.......","......omhhwsssssssshhhkkko......","......omhhwhhhhhhhhhhkkkko......","......omhhwhhssshhhhkkkkko......","......ohhwssshhhhhhkkeeeko......","......ohhwhhhshjjkkkkxgeko......",".......ohwssshhjjkkkkgGkko......",".......ohshhhhhjjjjkkkkkkko.....",".......ohhhhhooookkkkhhhhko.....","......oabbboo..ojkkkkhJJJo......",".....oobccco..ojkkkkhhhhho......","....obhhhho.oojkkkkkwhhho.......","....ochwhsoojjkkkkkkwhho........",".....ohwhhoWWVNNNNWUooo.........",".....ohwhs2NBBBBBBWU44o.........","....ohwhho2NBBBBBB3334o.........","....ohwhs42NBBBBBB3444o.........",".....ohwh42BZZZZZZ3444o.........",".....ohwh42233ab223444o.........",".....ohho422333a223444o.........","......oho4223333223444o.........",".......ooB223333WWWWV4o.........","........oB223333BBBBBco.........","........oBNNNNNNBBBBBSo.........","........ojBBBBBBKkkjjUo.........","........oj223333kkkjj4o.........","........oj223333jjjjj4o.........",".........o223333335544o.........",".........o223333335544o.........",".........obbcccccc5544o.........","..........oBNNNooNBBBo..........","..........oBNNNooNBBBo..........","..........oVVVVooWWWWo..........","..........oNZZZooNZZZo..........","..........oNZZZooNZZZoo.........","..........oZZZZNNZZZZNNo........","..........oZZZZZZZZZZZZo........","...........oooooooooooo........."],["................................","................................","................................","................................","............ooooooo.............","..........oommmmmhmoo...........",".........ommhhhmmhhhmo..........","........omhhmmmhhhhhhho.........",".......omhhhhhhhhmmmhhmo........","......omhhhhwwwwwwwwwhhho.......","......omhhhwhhhhhhhhwwhoo.......","......omhhwsssssssshhhkkko......","......omhhwhhhhhhhhhhkkkko......","......omhhwhhssshhhhkkkkko......","......ohhwssshhhhhhkkeeeko......","......ohhwhhhshjjkkkkxgeko......",".......ohwssshhjjkkkkgGkko......",".......ohshhhhhjjjjkkkkkkko.....",".......ohhhhhooookkkkhhhhko.....","......oabbboo..ojkkkkhJJJo......",".....oobccco..ojkkkkhhhhho......","....obhhhho.oojkkkkkwhhho.......","....ochwhsoojjkkkkkkwhho........",".....ohwhhoWWVNNNNWUooo.........","....oohwhs2NBBBBBBWU44o.........","...ohwhhoo2NBBBBBBVU44o.........","...ohwhsoo2NBBBBBB3344o.........","...ohwho.o2BZZZZZZ3344o.........","..ohwho..o22344bbc3344o.........","..ohho...o22344abbc344o.........","..oho....o223443abbc44o.........","...o.....oWWWWV33abbc4o.........",".........oBBBBB333abbco.........",".........oBBBBBNNNNWSSo.........",".........oKkkjjBBBBSSUo.........",".........okkkjj3333344o.........",".........ojjjjj3335544o.........",".........o223333335544o.........",".........o223333335544o.........",".........obbcccccc5544o.........","..........oNBBBooBNNNo..........","..........oNBBBooBNNNo..........","..........oWWWWooVVVVo..........","..........oNZZZooNZZZo..........","..........oNZZZooNZZZoo.........","..........oZZZZNNZZZZNNo........","..........oZZZZZZZZZZZZo........","...........oooooooooooo........."]]},"front3q":{"frames":[["................................","................................","................................","..............oooooooo..........","............oommmhmhmhoo........","..........oommhhhshhhhmho.......",".........ommhshhhshmhhhhmo......","........omhhhshmhsmhhhwhho......",".......omhsshmmhhshhwwwhsh......","......omhhhhhhhhhhhhhwwhsh......","......omhshhhhhkkKKkkkwhhh......","......omhshhhkkkkkkkkkkkho......","......omhshhkkkkkkkkkkkkko......","......omhshhkeeeekkkkeeeko......",".......ohhhjkxegxkkkkxgeko......",".......ohhhjkkgGkkkkkkgkko......","........ohhjkkkkkkjjkkkkko......",".........ohhkkkkhhhhhhkkko......","..........ohhkkkhJJJJhkko.......","..........oabbkkhhhhhhko........","..........obccokkhwhhko.........","...oooooooohhhojkkwhkoooooo.....","..oWWVNNNNohhVWWjVVVVU44444o....","..oNNNBBBB333VWVV3333444444o....","..oNBBBBBBabbVW333334444444o....","..oNBBBBBB1abbcc33334444444o....","..oBZZZZZZ11abbbcc334444444o....","...o223442233abbbbc44444444o....","...o2234422333aabbbc4444WWWo....","...o22344o223333aaaabbbbBBBo....","...oWWWWVo2233333SSbccccBBBo....","...oBBBBBo22333WSUSBBBBojjjo....","...oBBBBBoNNNNNSU333344ojjjo....","...oKkkjjoBBBBB33333344ojjjo....","...okkkjjo2233355333344oooo.....","...ojjjjjo2233355333344o........","....oooooo2233355cccc44o........",".........o22333ccoNBBBo.........",".........obbcccBooNBBBo.........","..........ooNBBBooNBBBo.........","...........oNBBBooVWWWUo........","...........oNBBUooNZZZZo........","..........oVWWWZooNZZZZo........","..........oNZZZZooNZZZZo........","..........oNZZZZooZNZZZo........","..........oNZZZZo.ooooo.........","..........oZNZZo................","...........oooo................."],["................................","................................","................................","................................","..............oooooooo..........","............oommmhmhmhoo........","..........oommhhhshhhhmho.......",".........ommhshhhshmhhhhmo......","........omhhhshmhsmhhhwhho......",".......omhsshmmhhshhwwwhsh......","......omhhhhhhhhhhhhhwwhsh......","......omhshhhhhkkKKkkkwhhh......","......omhshhhkkkkkkkkkkkho......","......omhshhkkkkkkkkkkkkko......","......ohhshhkeeeekkkkeeeko......",".......ohhhjkxegxkkkkxgeko......",".......ohhhjkkgGkkkkkkgkko......","........ohhjkkkkkkjjkkkkko......",".........ohhkkkkhhhhhhkkko......","..........ohhkkkhJJJJhkko.......","..........oabbkkhhhhhhko........","..........obccokkhwhhkoo........","...oooooooohhhojkjjjWU44ooo.....","..oWWVNNNNohhVWWjVVVVU44444o....","..oNNNBBBB333VWVV3333444444o....","..oNBBBBBBabbVW333334444444o....","..oNBBBBBB1abbcc33334444444o....","..oBZZZZZZ11abbbcc334444444o....","...o223442233abbbbc44444444o....","...o2234422333aabbbc4444WWWo....","...o22344o223333aaaabbbbBBBo....","...oWWWWVo2233333SSbccccBBBo....","...oBBBBBo22333WSUSBBBBojjjo....","...oBBBBBoNNNNNSU333344ojjjo....","....ooooooBBBBB33333344ojjjo....","...oKkkjjo2233355333344oooo.....","...okkkjjo2233355333344o........","...ojjjjjo2233355cccc44o........","....oooooo22333ccoNBBBo.........",".........obbcccBooVWWWUo........","..........ooNBBBooNZZZZo........","...........oNBBUooNZZZZo........","..........oVWWWZooNZZZZo........","..........oNZZZZooZNZZZo........","..........oNZZZZo.ooooo.........","..........oNZZZZo...............","..........oZNZZo................","...........oooo................."],["................................","................................","................................","................................","..............oooooooo..........","............oommmhmhmhoo........","..........oommhhhshhhhmho.......",".........ommhshhhshmhhhhmo......","........omhhhshmhsmhhhwhho......",".......omhsshmmhhshhwwwhsh......","......omhhhhhhhhhhhhhwwhsh......","......omhshhhhhkkKKkkkwhhh......","......omhshhhkkkkkkkkkkkho......","......omhshhkkkkkkkkkkkkko......","......ohhshhkeeeekkkkeeeko......",".......ohhhjkxegxkkkkxgeko......",".......ohhhjkkgGkkkkkkgkko......","........ohhjkkkkkkjjkkkkko......",".........ohhkkkkhhhhhhkkko......","..........ohhkkkhJJJJhkko.......","..........oabbkkhhhhhhko........","..........obccokkhwhhkoo........","...oooooooohhhojkjjjWU44ooo.....","..oWWVNNNNohhVWWjVVVVU44444o....","..oNNNBBBB333VWVV3333444444o....","..oNBBBBBBabbVW333334444444o....","..oNBBBBBB1abbcc33334444444o....","..oBZZZZZZ11abbbcc334444444o....","...o223442233abbbbc44444444o....","...o2234422333aabbbc4444WWWo....","...o22344o223333aaaabbbbBBBo....","...oWWWWVo2233333SSbccccBBBo....","...oBBBBBo22333WSUSBBBBojjjo....","...oKkkjjoNNNNNSU333344ojjjo....","...okkkjjoBBBBB33333344ojjjo....","...ojjjjjo2233355333344oooo.....","....oooooo2233355333344o........",".........o2233355cccc44o........",".........o22333ccoNBBBo.........",".........obbcccBooNBBBo.........","..........ooNBBUooVWWWUo........","..........oVWWWZooNZZZZo........","..........oNZZZZooNZZZZo........","..........oNZZZZooNZZZZo........","..........oNZZZZooZNZZZo........","..........oZNZZo..ooooo.........","...........oooo.................","................................"]]},"front":{"frames":[["................................","................................","................................","............oooooooo............","..........oommssmhmhoo..........",".........ommhhhshhhhmho.........","........omhshhhshhmhhhwo........",".......omhhshmhshmhhhwwho.......",".......omshmmhhshhwwwwhso.......","......omhhhhhhhhhhhhwwhsmo......","......omhhhhkkKKkkkkwwhhho......",".......omhkkkkkkkkkkkkhho.......",".......omkkkkkkkkkkkkkkho.......",".......omkeeeekkkkeeeekho.......","......ojhkxegxkkkkxgexkhjo......","......ojhkkgGkkkkkkGgkkhjo......","......ojjkkkkkkjjkkkkkkjjo......",".......ookkkkhhhhhhkkkkoo.......",".........okkkhJJJJhkkko.........","..........okkhhhhhhkko..........","...........okkhwhhkko...........","...ooooooo.ookkwhkkoo...........","..oWWVNNNNoVWWjjjjWWUoooo.......","..oNNNBBBB3VWWjjjjWWU3344ooo....","..oNBBBBBabVWVVVVVVWU3322333o...","..oNBBBBBBabbc33333333322344o...","..oBZZZZZZ1abbc3333333422344o...","...o22344233abbc333333422344o...","...o223442333abbc33333422344o...","...o2234423333abbc3334422344o...","...oWWWWV223333abbc3344WWWWUo...","...oBBBBB2233333aaabbbbbBBBBo...","...oBBBBBNNNNNWSSSbcccccBBBBo...","...oKkkjjBBBBBSUUSBBBBBKkkjjo...","...okkkjj22333333333344kkkjjo...","...ojjjjj22333355333344jjjjjo...","....ooooo22333355333344ooooo....","........o22333355333344o........","........obbcccccccccc44o........",".........ooNBBBooNBBBoo.........","..........oNBBBooNBBBo..........","..........oNBBBooNBBBo..........",".........oVWWWUooVWWWUo.........",".........oNZZZZooNZZZZo.........",".........oNZZZZooNZZZZo.........",".........oNZZZZooNZZZZo.........",".........oZNZZZooZNZZZo.........","..........ooooo..ooooo.........."],["................................","................................","................................","................................","............oooooooo............","..........oommssmhmhoo..........",".........ommhhhshhhhmho.........","........omhshhhshhmhhhwo........",".......omhhshmhshmhhhwwho.......",".......omshmmhhshhwwwwhso.......","......omhhhhhhhhhhhhwwhsmo......","......omhhhhkkKKkkkkwwhhho......",".......omhkkkkkkkkkkkkhho.......",".......omkkkkkkkkkkkkkkho.......",".......ohkeeeekkkkeeeekho.......","......ojhkxegxkkkkxgexkhjo......","......ojhkkgGkkkkkkGgkkhjo......","......ojjkkkkkkjjkkkkkkjjo......",".......ookkkkhhhhhhkkkkoo.......",".........okkkhJJJJhkkko.........","..........okkhhhhhhkko..........","...........okkhwhhkko...........","...ooooooo.ookkwhkkoo...........","..oWWVNNNNoVWWjjjjWWUoooo.......","..oNNNBBBB3VWWjjjjWWU3344ooo....","..oNBBBBBabVWVVVVVVWU3322333o...","..oNBBBBBBabbc33333333322344o...","..oBZZZZZZ1abbc3333333422344o...","...o22344233abbc333333422344o...","...o223442333abbc33333422344o...","...o2234423333abbc3334422344o...","...oWWWWV223333abbc3344WWWWUo...","...oBBBBB2233333aaabbbbbBBBBo...","...oBBBBBNNNNNWSSSbccccckkjjo...","....oooooBBBBBSUUSBBBBBkkkjjo...","...oKkkjj22333333333344jjjjjo...","...okkkjj22333355333344ooooo....","...ojjjjj22333355333344o........","....ooooo22333355333344o........","........obbcccccccccc44o........",".........ooNBBBooNBBBoo.........","..........oNBBBooVWWWUo.........",".........oVWWWUooNZZZZo.........",".........oNZZZZooNZZZZo.........",".........oNZZZZooNZZZZo.........",".........oNZZZZooZNZZZo.........",".........oZNZZZo.ooooo..........","..........ooooo................."],["................................","................................","................................","................................","............oooooooo............","..........oommssmhmhoo..........",".........ommhhhshhhhmho.........","........omhshhhshhmhhhwo........",".......omhhshmhshmhhhwwho.......",".......omshmmhhshhwwwwhso.......","......omhhhhhhhhhhhhwwhsmo......","......omhhhhkkKKkkkkwwhhho......",".......omhkkkkkkkkkkkkhho.......",".......omkkkkkkkkkkkkkkho.......",".......ohkeeeekkkkeeeekho.......","......ojhkxegxkkkkxgexkhjo......","......ojhkkgGkkkkkkGgkkhjo......","......ojjkkkkkkjjkkkkkkjjo......",".......ookkkkhhhhhhkkkkoo.......",".........okkkhJJJJhkkko.........","..........okkhhhhhhkko..........","...........okkhwhhkko...........","...ooooooo.ookkwhkkoo...........","..oWWVNNNNoVWWjjjjWWUoooo.......","..oNNNBBBB3VWWjjjjWWU3344ooo....","..oNBBBBBabVWVVVVVVWU3322333o...","..oNBBBBBBabbc33333333322344o...","..oBZZZZZZ1abbc3333333422344o...","...o22344233abbc333333422344o...","...o223442333abbc33333422344o...","...o2234423333abbc3334422344o...","...oWWWWV223333abbc3344WWWWUo...","...oBBBBB2233333aaabbbbbBBBBo...","...oKkkjjNNNNNWSSSbcccccBBBBo...","...okkkjjBBBBBSUUSBBBBBooooo....","...ojjjjj22333333333344Kkkjjo...","....ooooo22333355333344kkkjjo...","........o22333355333344jjjjjo...","........o22333355333344ooooo....","........obbcccccccccc44o........",".........ooNBBBooNBBBoo.........",".........oVWWWUooNBBBo..........",".........oNZZZZooVWWWUo.........",".........oNZZZZooNZZZZo.........",".........oNZZZZooNZZZZo.........",".........oZNZZZooNZZZZo.........","..........ooooo.oZNZZZo.........",".................ooooo.........."]]}}},"roles":{"0":"roof","1":"roof","f":"wall","g":"wall","h":"wall","i":"wall","j":"roof","k":"roof","l":"roof","m":"roof","n":"wall","o":"wall","p":"wall","B":"wall","E":"wall","G":"wall","H":"wall","I":"wall","K":"roof","L":"roof","M":"roof","N":"roof","Q":"wall","R":"wall","Y":"roof","Z":"roof","#":"roof","$":"roof","%":"roof","&":"roof","*":"wall","+":"roof","-":"roof","/":"roof",":":"roof",";":"roof","<":"roof","=":"roof",">":"roof"}};/*SPRITES:end*/
+const LMS={},LMU={};for(const a in ARCH){LMS[a]=fromRows(SPR.landmarks[a],SPR.palette);LMU[a]=LMS[a].toDataURL()}
+/* ---------- landmark styles: 9 shapes x any roof hue x wall tone, so every site gets its own look ---------- */
+function toHSL(hex){const n=parseInt(hex.slice(1),16),r=(n>>16)/255,g=((n>>8)&255)/255,b=(n&255)/255,mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let hh=0,s=0;
+ if(d){s=d/(1-Math.abs(2*l-1));hh=mx===r?((g-b)/d+6)%6:mx===g?(b-r)/d+2:(r-g)/d+4;hh*=60}return[hh,s,l]}
+function fromHSL(h,s,l){h=((h%360)+360)%360;const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2,[r,g,b]=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];
+ return'#'+[r,g,b].map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('')}
+const TONES=[{h:38,s:.22},{h:215,s:.18},{h:95,s:.14},{h:350,s:.16},{h:165,s:.14},{h:265,s:.14}];
+function recolor(roofHue,tone){const o={...SPR.palette};
+ for(const c in SPR.roles){const [h,s,l]=toHSL(SPR.palette[c]);
+  if(SPR.roles[c]==='roof')o[c]=fromHSL(roofHue,s<.22?.36:Math.min(.85,s),l);
+  else if(tone)o[c]=fromHSL(tone.h,Math.min(.5,s*.4+tone.s*.8),l)}
+ return o}
+function styleRegions(seed,builtin){const rnd=rng32(fnv(seed+':style'));rnd();const base=rnd()*360,tone=builtin?null:TONES[rnd()*TONES.length|0],pos=new Map(ROUTE.map((r,i)=>[r,i]));
+ REG.forEach((R,i)=>{if(builtin){R.spr=LMS[R.a];R.ico=LMU[R.a];return}
+  const q=pos.has(i)?pos.get(i):i,hue=(base+q*137.508)%360;R.spr=fromRows(SPR.landmarks[R.a],recolor(hue,tone));R.ico=R.spr.toDataURL()})}
+const NPRE=['Amber','Ash','Briar','Cedar','Cinder','Dawn','Ember','Fern','Frost','Gale','Hazel','Iron','Ivy','Juniper','Kestrel','Lark','Maple','Moss','Nimbus','Oak','Pine','Quill','Raven','Sable','Thorn','Umber','Vale','Willow','Wren','Zephyr'];
+const NKIND={village:['Village','Hamlet','Haven','Green'],build:['Keep','Workshop','Guildhall','Smithy'],connect:['Bridge','Harbor','Crossing','Port'],forge:['Forge','Foundry','Works','Anvil'],spire:['Spire','Prism','Obelisk','Needle'],codex:['Archive','Codex','Library','Vault'],bastion:['Bastion','Fort','Rampart','Hold'],citadel:['Citadel','Court','Palace','Crown'],tower:['Tower','Beacon','Watch','Lighthouse']};
+function genName(a,seed,j,used){for(let t=0;t<40;t++){const f=fnv(seed+':'+j+':'+t),n=NPRE[f%NPRE.length]+' '+NKIND[a][(f>>>8)%4];if(!used.has(n)){used.add(n);return n}}return NKIND[a][0]}
+const HVIEW=['back','back3q','side','front3q','front'],HERO=HVIEW.map(n=>SPR.hero.views[n].frames.map(r=>fromRows(r,SPR.hero.palette)));let face={v:0,m:false};
+const HERO0=HERO.map(a=>a.slice()),HSW=32,HSH=48,HFR=3,HLAB=['back','back three-quarter','side','front three-quarter','front'];
+function heroSheet(){const c=cvs(HSW*HERO.length,HSH*HFR),x=c.getContext('2d');HERO.forEach((fr,v)=>fr.forEach((f,i)=>x.drawImage(f,v*HSW,i*HSH)));return c}
+function heroFromImage(img){const cols=HERO.length,W=img.naturalWidth,H=img.naturalHeight,bw=HSW*cols,bh=HSH*HFR;let k,cw=HSW,ch=HSH,dbl=1;
+ if(W&&W%bw===0&&H*bw===W*bh)k=W/bw;
+ else if(W&&W%(bw/2)===0&&H*(bw/2)===W*(bh/2)){k=W/(bw/2);cw=HSW/2;ch=HSH/2;dbl=2}   // a sheet from the first, 16x24 version of the hero
+ else throw new Error('The sheet must be '+bw+'×'+bh+' pixels, or an exact multiple such as '+bw*4+'×'+bh*4+'. This one is '+W+'×'+H+'.');
+ if(k>32)throw new Error('That sheet is larger than needed. Use '+bw+'×'+bh+' pixels, or a multiple up to 32×.');
+ const s=cvs(W,H),sx=s.getContext('2d',{willReadFrequently:true});sx.drawImage(img,0,0);const d=sx.getImageData(0,0,W,H).data,out=[];
+ for(let v=0;v<cols;v++){out.push([]);for(let f=0;f<HFR;f++){const c=cvs(HSW,HSH),cx=c.getContext('2d'),id=cx.createImageData(HSW,HSH);let n=0;
+  for(let y=0;y<HSH;y++)for(let x=0;x<HSW;x++){const gx=(x/dbl)|0,gy=(y/dbl)|0,o=(((f*ch+gy)*k+(k>>1))*W+((v*cw+gx)*k+(k>>1)))*4;if(d[o+3]>=128){id.data.set([d[o],d[o+1],d[o+2],255],(y*HSW+x)*4);n++}}
+  const where='the '+HLAB[v]+' view, frame '+(f+1);
+  if(n<40)throw new Error('Nothing is drawn in '+where+'.');
+  if(n>HSW*HSH*.9)throw new Error('The background is not transparent in '+where+'. Save the sheet with a transparent background.');
+  cx.putImageData(id,0,0);out[v][f]=c}}
+ return out}
+function heroApply(o){HERO.forEach((fr,v)=>fr.forEach((_,i)=>{fr[i]=o[v][i]}))}
+{const h=lsGet('hero');if(typeof h==='string'&&h.startsWith('data:image/png;base64,')&&h.length<200000){const im=new Image();im.onload=()=>{try{heroApply(heroFromImage(im))}catch(e){}};im.src=h}}
+
+const FLAG=(()=>{const c=cvs(8,11);const {P}=painter(c);P(O,0,0,2,11);P('#c99a10',1,0,1,11);P(O,2,0,6,6);P('#ffd23f',2,1,5,4);P('#fff0a0',2,1,2,1);return c})();
+const BOAT=(()=>{const c=cvs(24,9);const {P}=painter(c);P(O,1,0,22,1);P(O,0,1,24,6);P(O,2,7,20,1);P('#8a5a2a',1,1,22,2);P('#b0743a',2,3,20,3);P('#6e4320',3,6,18,1);return c})();
+document.head.insertAdjacentHTML('beforeend','<style>'+Object.entries(GEMS).map(([k,r])=>`.g${k}{background-image:url(${fromRows(r,k==='v'?GPALV:GPAL).toDataURL()})}`).join('')+'</style>');
+
+/* ---------- world texture ---------- */
+const TW=768,MS=128/TW,TEX=new Uint32Array(TW*TW),BASE=new Uint32Array(TW*TW),HT=new Float32Array(TW*TW),TER=new Uint8Array(TW*TW);
+const rgb=h=>{const n=parseInt(h.slice(1),16);return(0xff000000|((n&255)<<16)|(n&0xff00)|(n>>16))>>>0};
+const mul=(c,f)=>(0xff000000|(Math.min(255,((c>>16)&255)*f|0)<<16)|(Math.min(255,((c>>8)&255)*f|0)<<8)|Math.min(255,(c&255)*f|0))>>>0;
+const mix=(c,d,t)=>{const u=1-t;return(0xff000000|((((c>>16)&255)*u+((d>>16)&255)*t)<<16)|((((c>>8)&255)*u+((d>>8)&255)*t)<<8)|((c&255)*u+(d&255)*t))>>>0};
+function hsh(x,y,s){let h=(Math.imul(x,374761393)+Math.imul(y,668265263)+Math.imul(s,982451653))|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296}
+function vn(x,y,s){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),a=hsh(xi,yi,s),b=hsh(xi+1,yi,s),c=hsh(xi,yi+1,s),d=hsh(xi+1,yi+1,s);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function fbm(x,y){let t=0,a=.5,f=1/70;for(let o=0;o<5;o++){t+=a*vn(x*f,y*f,o+7+SEED);a*=.5;f*=2.03}return t/.97}
+/* flat, speckled 16-bit overworld palette: only landmarks stand up from the land */
+const TP=Object.fromEntries(Object.entries({deep0:'#1a3cb4',deep1:'#2046c0',deepS:'#3c6cdc',sh0:'#3a7ae0',sh1:'#4688e8',foam:'#a4d4f6',sa0:'#f0e0b0',sa1:'#e6d29c',saS:'#fff4cc',gr0:'#88c040',gr1:'#7cb438',grS:'#acdc64',grD:'#5e9a2c',fo0:'#3c8c30',fo1:'#337c29',foL:'#62b244',foD:'#1d5a22',ro0:'#a88e6c',ro1:'#9a805e',roL:'#e0d0ae',roD:'#5a4634',snow:'#f4f4fc',trail:'#d6c48a',trailD:'#c2ae74'}).map(([k,v])=>[k,rgb(v)]));
+const SEA1=TP.deep0,SEA2=TP.deepS,FOGC=rgb('#b6d9f4'),MIST=rgb('#e2e8f6');
+function genWorld(){
+ for(let y=0;y<TW;y++)for(let x=0;x<TW;x++){const dx=(x-TW/2)/(TW/2),dy=(y-TW/2)/(TW/2);let h=fbm(x,y)-.02-(dx*dx+dy*dy)*.40;
+  for(const R of REG){const q=((x-R.x)**2+(y-R.y)**2)/1800;if(q<5){const w=Math.exp(-q);h=h*(1-w)+.40*w}}
+  HT[y*TW+x]=h}
+ for(const [a,b] of ROADS){const A=REG[a],B=REG[b],mx=(A.x+B.x)/2+(A.y-B.y)*.16,my=(A.y+B.y)/2+(B.x-A.x)*.16,n=Math.ceil(Math.hypot(B.x-A.x,B.y-A.y)/2.5);
+  for(let s=0;s<=n;s++){const t=s/n,u=1-t,X0=u*u*A.x+2*u*t*mx+t*t*B.x,Y0=u*u*A.y+2*u*t*my+t*t*B.y;
+   for(let oy=-10;oy<=10;oy++)for(let ox=-10;ox<=10;ox++){const w=1-(ox*ox+oy*oy)/110;if(w<=0)continue;const X=(X0+ox)|0,Y=(Y0+oy)|0;if(X<0||Y<0||X>=TW||Y>=TW)continue;const i=Y*TW+X;HT[i]=HT[i]*(1-w)+Math.max(HT[i],.34)*w}}}
+ for(let y=0;y<TW;y++)for(let x=0;x<TW;x++){const i=y*TW+x,h=HT[i],n1=hsh(x,y,99+SEED);
+  const t=h<.2?0:h<.255?1:h<.285?2:h<.5?3:h<.585?4:h<.64?5:h<.76?6:7;TER[i]=t;
+  const sl=t>=2?HT[Math.min(TW*TW-1,i+TW+1)]-HT[Math.max(0,i-TW-1)]:0;let c;
+  if(t===0)c=n1<.07?TP.deepS:n1<.53?TP.deep0:TP.deep1;
+  else if(t===1)c=h>.247?TP.foam:n1<.5?TP.sh0:TP.sh1;
+  else if(t===2)c=n1<.06?TP.saS:n1<.53?TP.sa0:TP.sa1;
+  else if(t===3)c=n1<.07?TP.grS:n1>.955?TP.grD:n1<.53?TP.gr0:TP.gr1;
+  else if(t===4){const q=vn(x/2.3,y/2.3,43+SEED)+n1*.18;c=q>.74?TP.foL:q<.34?TP.foD:n1<.5?TP.fo0:TP.fo1}
+  else if(t===5){const q=vn(x/2,y/2,47+SEED);c=q>.6?TP.ro0:n1<.1?TP.grS:TP.grD}
+  else if(t===6){const q=sl*26+(vn(x/3,y/3,51+SEED)-.5)*.5;c=q>.22?TP.roL:q<-.22?TP.roD:n1<.5?TP.ro0:TP.ro1}
+  else c=sl<-.006?TP.roL:TP.snow;
+  if(t>=2&&t!==6&&t!==7)c=mul(c,clamp(1+sl*8,.88,1.12));
+  BASE[i]=c}
+ for(const [a,b] of ROADS)trail(REG[a],REG[b]);
+ REG.forEach(clearing)}
+function trail(A,B){const mx=(A.x+B.x)/2+(A.y-B.y)*.16,my=(A.y+B.y)/2+(B.x-A.x)*.16,n=Math.ceil(Math.hypot(B.x-A.x,B.y-A.y)*1.6);
+ for(let s=0;s<=n;s++){const t=s/n,u=1-t,X0=u*u*A.x+2*u*t*mx+t*t*B.x,Y0=u*u*A.y+2*u*t*my+t*t*B.y;
+  for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){if(ox*oy)continue;const X=(X0+ox)|0,Y=(Y0+oy)|0;if(X<0||Y<0||X>=TW||Y>=TW)continue;const i=Y*TW+X,t0=TER[i];
+   if(t0<=1||t0>=6)continue;BASE[i]=mix(BASE[i],hsh(X,Y,8)<.5?TP.trail:TP.trailD,.7);TER[i]=8}}}
+function clearing(R){for(let y=-12;y<=12;y++)for(let x=-12;x<=12;x++){const d=x*x+y*y;if(d>144)continue;const X=R.x+x,Y=R.y+y,i=Y*TW+X;
+ if(d>100&&hsh(X,Y,12)<.5)continue;BASE[i]=hsh(X,Y,13)<.08?TP.saS:hsh(X,Y,14)<.5?TP.sa0:TP.sa1;TER[i]=8}}
+const BAYER=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+const worldCv=cvs(TW,TW),wctx=worldCv.getContext('2d'),wimg=wctx.createImageData(TW,TW),wimgU=new Uint32Array(wimg.data.buffer);
+function bakeFog(){TEX.set(BASE);const U=REG.map((R,r)=>cnt[r]&&cnt[r].tot?cnt[r]['0']/cnt[r].tot:0);
+ for(let r=0;r<REG.length;r++){if(!U[r])continue;const R=REG[r];
+  for(let y=Math.max(0,R.y-60);y<Math.min(TW,R.y+61);y++)for(let x=Math.max(0,R.x-60);x<Math.min(TW,R.x+61);x++){let f=0;
+   for(let q=0;q<REG.length;q++){if(!U[q])continue;const Q=REG[q],dx=x-Q.x,dy=y-Q.y,d2=dx*dx+dy*dy;if(d2>3600)continue;const d=Math.sqrt(d2),w=d<34?1:1-(d-34)/26;f=Math.max(f,U[q]*w*.78)}
+   if(f&&(BAYER[(y&3)*4+(x&3)]+.5)/16<f){const i=y*TW+x;TEX[i]=mix(BASE[i],MIST,.66)}}}
+ wimgU.set(TEX);wctx.putImageData(wimg,0,0)}
+
+/* ---------- mode 7 renderer ---------- */
+const cv=$('#m7'),ctx=cv.getContext('2d',{alpha:false}),mm=$('#mm'),mctx=mm.getContext('2d'),stage=$('#stagew');
+let W=256,Hh=300,hy=80,F=240,img=null,buf=null,sky=cvs(800,80),lmHits=[],lbls=[];
+const CAMH=34,BACK=52,FAR=760,FOG0=230,LMH=26,TSC=.95,SKYW=800;
+const LBLMAX=14;
+function makeLabels(){$('#lbls').innerHTML='';lbls=REG.map((R,r)=>{const b=document.createElement('button');b.className='lbl';b.dataset.r=r;b.hidden=true;b.innerHTML='<span></span><small></small>';const full=R.real,short=full.length>LBLMAX?full.slice(0,LBLMAX-1).trimEnd()+'…':full;b.firstChild.textContent=short;b.setAttribute('aria-label',full);
+  if(short!==full){b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')b.firstChild.textContent=full});b.addEventListener('pointerleave',()=>{b.firstChild.textContent=short});b.addEventListener('focus',()=>{b.firstChild.textContent=full});b.addEventListener('blur',()=>{b.firstChild.textContent=short})}
+  $('#lbls').append(b);return b})}
+function resize(){const r=stage.getBoundingClientRect();if(!r.width||!r.height)return;const px=r.width<520?1.8:2.5;
+ W=clamp(Math.round(r.width/px),150,400);Hh=clamp(Math.round(W*r.height/r.width),120,440);cv.width=W;cv.height=Hh;hy=Math.round(Hh*.27);F=.6*Hh*BACK/CAMH;
+ img=ctx.createImageData(W,Hh-hy);buf=new Uint32Array(img.data.buffer);makeSky();ctx.imageSmoothingEnabled=false;draw(performance.now())}
+function makeSky(){sky.width=SKYW;sky.height=Math.max(2,hy);const s=sky.getContext('2d');const B=['#2a5ccc','#376fd8','#4a86e4','#62a0ee','#82baf4','#a6d2f8'],bh=hy/B.length;
+ B.forEach((c,i)=>{s.fillStyle=c;s.fillRect(0,Math.floor(i*bh),SKYW,Math.ceil(bh)+1)});
+ for(let i=1;i<B.length;i++){const y=Math.floor(i*bh);s.fillStyle=B[i];for(let x=0;x<SKYW;x+=2)s.fillRect(x,y-1,1,1);s.fillStyle=B[i-1];for(let x=1;x<SKYW;x+=2)s.fillRect(x,y,1,1)}
+ const disc=(cx,cy,r,col)=>{s.fillStyle=col;const R=Math.floor(r);for(let dy=-R;dy<=R;dy++){const dx=Math.floor(Math.sqrt(r*r-dy*dy));for(const o of[-SKYW,0,SKYW])s.fillRect(cx-dx+o,cy+dy,2*dx+1,1)}};
+ for(let k=0;k<13;k++){const cx=hsh(k,9,1+SEED)*SKYW|0,cy=Math.round(hy*(.12+hsh(k,8,1)*.42)),sz=3+hsh(k,7,1)*5;for(let j=0;j<4;j++){const ox=(j-1.5)*sz*1.1,oy=(j%2)*-sz*.4;disc(cx+ox|0,cy+oy+2|0,sz*.9,'#c7d9f2');disc(cx+ox|0,cy+oy|0,sz*.9,'#ffffff')}}
+ const ph=(SEED%7)*.9,ridge=(amp,col,p)=>{s.fillStyle=col;for(let x=0;x<SKYW;x++){const a=6.2832*x/SKYW,h=(.5+.28*Math.sin(3*a+p)+.14*Math.sin(7*a+1+p)+.08*Math.sin(19*a+2))*amp;const top=Math.round(hy-h);s.fillRect(x,top,1,hy-top)}};
+ ridge(hy*.32,'#8aa2d8',ph);ridge(hy*.18,'#7a96d0',2.1+ph);s.fillStyle='#b6d9f4';s.fillRect(0,hy-2,SKYW,2)}
+function proj(wx,wy,c){const ox=wx-c.x,oy=wy-c.y,dep=ox*c.fx+oy*c.fy;if(dep<7||dep>FAR)return null;const sd=ox*c.rx+oy*c.ry,s=F/dep;return{dep,s,sx:W/2+sd*s,sy:hy+CAMH*s}}
+let walkT=0,moving=false;
+function draw(t){if(!buf||!REG.length)return;
+ const sa=Math.sin(Hr.a),ca=Math.cos(Hr.a),c={fx:sa,fy:-ca,rx:ca,ry:sa};c.x=Hr.x-c.fx*BACK;c.y=Hr.y-c.fy*BACK;
+ const off=(((Hr.a/6.2832)*SKYW*1.5)%SKYW+SKYW)%SKYW,seg=Math.min(W,SKYW-off);
+ ctx.drawImage(sky,off|0,0,seg|0,hy,0,0,seg|0,hy);if(seg<W)ctx.drawImage(sky,0,0,W-seg|0,hy,seg|0,0,W-seg|0,hy);
+ const rows=Hh-hy,half=W/2,fr=FOGC&255,fg=(FOGC>>8)&255,fb=(FOGC>>16)&255,wv=(t/500)|0;let o=0;
+ for(let y=0;y<rows;y++){const dist=CAMH*F/(y+.5);if(dist>FAR){buf.fill(FOGC,o,o+W);o+=W;continue}
+  const step=dist/F;let wx=c.x+c.fx*dist-c.rx*step*half,wy=c.y+c.fy*dist-c.ry*step*half;const dx=c.rx*step,dy=c.ry*step;
+  const ft=dist<FOG0?0:(dist-FOG0)/(FAR-FOG0),fa=(ft*ft*256)|0,ia=256-fa;
+  for(let x=0;x<W;x++){const tx=wx|0,ty=wy|0;let p=(tx>=0&&ty>=0&&tx<TW&&ty<TW)?TEX[ty*TW+tx]:(((tx>>3)+(ty>>3)+wv)&7)?SEA1:SEA2;
+   if(fa)p=0xff000000|(((((p>>16)&255)*ia+fb*fa)>>8)<<16)|(((((p>>8)&255)*ia+fg*fa)>>8)<<8)|((((p&255)*ia+fr*fa)>>8));
+   buf[o++]=p;wx+=dx;wy+=dy}}
+ ctx.putImageData(img,0,hy);
+ const objs=[];
+ REG.forEach((R,r)=>{const v=proj(R.x,R.y,c);if(v)objs.push([v.dep,1,r,v])});
+ objs.push([BACK,2,0,{s:F/BACK,sx:half,sy:hy+CAMH*F/BACK}]);
+ objs.sort((a,b)=>b[0]-a[0]);lmHits=[];const k=cv.clientWidth/W,seen=new Set();
+ for(const [dep,kind,ref,v] of objs){ctx.globalAlpha=dep>FOG0?Math.max(.2,1-(dep-FOG0)/(FAR-FOG0)):1;
+  if(kind===1){const h=LMH*v.s,w=h;ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(v.sx,v.sy-h*.02,w*.48,h*.07,0,0,7);ctx.fill();ctx.drawImage(REG[ref].spr||LMS[REG[ref].a],v.sx-w/2,v.sy-h,w,h);
+   const cn=cnt[ref];if(cn&&cn.tot&&!cn['0']){const fs=v.s*.9;ctx.drawImage(FLAG,v.sx+w*.18,v.sy-h-11*fs,8*fs,11*fs)}
+   lmHits.push([v.sx-w/2,v.sy-h,w,h,ref]);
+   if(dep<440&&v.sx>0&&v.sx<W&&lbls[ref]&&ref!==nearR){const L=lbls[ref];L.hidden=false;seen.add(ref);L.style.transform=`translate(${(v.sx*k).toFixed(1)}px,${((v.sy-h-2)*k).toFixed(1)}px) translate(-50%,-100%)`;L.style.opacity=dep>320?.75:1}}
+  else{const hr=.17*Hh/24,R=q=>Math.round(q*hr),w=R(16),h=R(24),x=Math.round(v.sx-w/2),y=Math.round(v.sy-h);const ti=(Hr.y|0)*TW+(Hr.x|0),wet=TER[ti]<=1;
+   ctx.globalAlpha=1;if(wet){ctx.drawImage(BOAT,x-R(4),y+h-R(7),R(24),R(9))}else{ctx.fillStyle='#0004';ctx.beginPath();ctx.ellipse(v.sx,v.sy-R(1),R(7),R(2),0,0,7);ctx.fill()}
+   const fr=HERO[face.v][moving?1+((walkT*7|0)&1):0];if(face.m){ctx.save();ctx.translate(x+w,0);ctx.scale(-1,1);ctx.drawImage(fr,0,y-(wet?R(3):0),w,h);ctx.restore()}else ctx.drawImage(fr,x,y-(wet?R(3):0),w,h)}}
+ ctx.globalAlpha=1;lbls.forEach((L,r)=>{if(!seen.has(r))L.hidden=true});
+ compass()}
+const CMPS=[...$$('#cmp span')],CMPA=[0,1.5708,3.1416,-1.5708];let cmpLast=NaN;
+function compass(){if(cmpLast===Hr.a)return;cmpLast=Hr.a;const r=cmpR;CMPS.forEach((el,i)=>{const a=CMPA[i]-Hr.a;el.style.transform=`translate(${(Math.sin(a)*r).toFixed(1)}px,${(-Math.cos(a)*r).toFixed(1)}px)`})}
+let cmpR=22;
+function drawMini(){if(!REG.length)return;mctx.imageSmoothingEnabled=false;mctx.drawImage(worldCv,0,0,128,128);
+ REG.forEach((R,r)=>{const full=cnt[r]&&cnt[r].tot&&!cnt[r]['0'];mctx.fillStyle=O;mctx.fillRect(R.x*MS-3,R.y*MS-3,6,6);mctx.fillStyle=full?'#ffd23f':'#ffffff';mctx.fillRect(R.x*MS-2,R.y*MS-2,4,4)});
+ mctx.save();mctx.translate(Hr.x*MS,Hr.y*MS);mctx.rotate(Hr.a);mctx.fillStyle=O;mctx.beginPath();mctx.moveTo(0,-7);mctx.lineTo(5,5);mctx.lineTo(0,2.5);mctx.lineTo(-5,5);mctx.closePath();mctx.fill();
+ mctx.fillStyle='#ff4f4f';mctx.beginPath();mctx.moveTo(0,-5);mctx.lineTo(3.4,3.4);mctx.lineTo(0,1.6);mctx.lineTo(-3.4,3.4);mctx.closePath();mctx.fill();mctx.restore()}
+
+/* ---------- movement ---------- */
+const keys=new Set(),pad=new Set();let travel=null,snap=null,last=0,raf=0,drag=null,nearR=-1,movedOnce=false;
+function kick(){if(!raf)raf=requestAnimationFrame(tick)}
+function tick(t){raf=0;const dt=Math.min(.05,last?(t-last)/1000:.016);last=t;let mv=0,st=0,tr=0;const k=n=>keys.has(n)||pad.has(n);
+ if(k('up'))mv++;if(k('down'))mv--;if(k('left'))st--;if(k('right'))st++;if(k('rotl'))tr--;if(k('rotr'))tr++;if(mv||st||tr){travel=null;snap=null;seenMove()}
+ if(travel){face={v:0,m:false};const dx=travel.x-Hr.x,dy=travel.y-Hr.y,dist=Math.hypot(dx,dy),want=Math.atan2(dx,-dy);let df=want-Hr.a;df=Math.atan2(Math.sin(df),Math.cos(df));
+  Hr.a+=clamp(df,-4.2*dt,4.2*dt);moving=false;
+  if(Math.abs(df)<.7&&dist>travel.stop){const m=Math.min(Math.max(120,dist*1.7)*dt,dist-travel.stop);Hr.x+=Math.sin(Hr.a)*m;Hr.y-=Math.cos(Hr.a)*m;moving=true}
+  if(dist<=travel.stop+.6&&Math.abs(df)<.04){const T=travel;travel=null;arrived(T)}}
+ else{if(snap!==null){let df=snap-Hr.a;df=Math.atan2(Math.sin(df),Math.cos(df));if(Math.abs(df)<.03){Hr.a=snap;snap=null}else Hr.a+=clamp(df,-5*dt,5*dt)}
+  if(tr)Hr.a+=tr*2.4*dt;
+  if(mv||st){const ang=Math.atan2(st,mv);face={v:Math.round(Math.abs(ang)/(Math.PI/4)),m:ang<0};const n=Math.hypot(mv,st),f=mv/n,s=st/n,sp=80*dt*(mv<0?.7:1),sa=Math.sin(Hr.a),ca=Math.cos(Hr.a);Hr.x+=(sa*f+ca*s)*sp;Hr.y+=(-ca*f+sa*s)*sp}
+  moving=!!(mv||st)||!!drag?.live}
+ Hr.x=clamp(Hr.x,4,TW-4);Hr.y=clamp(Hr.y,4,TW-4);Hr.a=Math.atan2(Math.sin(Hr.a),Math.cos(Hr.a));if(moving)walkT+=dt;
+ draw(t);drawMini();near();
+ if(mv||st||tr||snap!==null||travel||drag?.live)raf=requestAnimationFrame(tick);else{last=0;moving=false;draw(t);saveLocal()}}
+function travelTo(x,y,r=-1,enter=false){travel={x,y,stop:r>=0?30:2,r,enter};seenMove();
+ if(RM){const dx=x-Hr.x,dy=y-Hr.y,d=Math.hypot(dx,dy),a=Math.atan2(dx,-dy);if(d>travel.stop){Hr.x=x-Math.sin(a)*travel.stop;Hr.y=y+Math.cos(a)*travel.stop}Hr.a=a;const T=travel;travel=null;draw(performance.now());drawMini();near();arrived(T);return}
+ kick()}
+function arrived(T){if(T.r>=0){sfx('arrive');if(T.enter)go('r-'+REG[T.r].a)}saveLocal()}
+function near(){let best=-1,bd=48*48;REG.forEach((R,r)=>{const d=(R.x-Hr.x)**2+(R.y-Hr.y)**2;if(d<bd){bd=d;best=r}});
+ if(best!==nearR){nearR=best;lbls.forEach((L,r)=>L.classList.toggle('near',r===best))}
+ const p=$('#prompt');if(best<0||!cnt[best]){p.hidden=true;return}const R=REG[best],c=cnt[best];
+ $('#prn').textContent=R.real;$('#prs').textContent=R.n+' · '+pct(c)+'% charted';p.hidden=false;$('#hint').hidden=true}
+const pct=c=>c&&c.tot?Math.floor((c.tot-c['0'])/c.tot*100):0;
+function seenMove(){if(!movedOnce){movedOnce=true;$('#hint').hidden=true}}
+function enterNear(){if(nearR>=0){sfx('tap');go('r-'+REG[nearR].a)}else sfx('no')}
+$('#cmp').addEventListener('click',()=>{sfx('tap');travel=null;snap=0;kick()});
+$('#prgo').onclick=enterNear;$('#pa').onclick=enterNear;
+const joy=$('#joy'),knob=$('#knob'),JOY=['up','down','left','right'];let joyId=null;
+function joyMove(e){const r=joy.getBoundingClientRect(),R=r.width/2,dx=e.clientX-(r.left+R),dy=e.clientY-(r.top+R),m=Math.hypot(dx,dy),k=Math.min(m,R*.6)/(m||1);
+ knob.style.transform=`translate(${(dx*k).toFixed(1)}px,${(dy*k).toFixed(1)}px)`;JOY.forEach(d=>pad.delete(d));
+ if(m>R*.25){const s=Math.round(Math.atan2(dx,-dy)/(Math.PI/4));// 0 up, 2 right, 4/-4 down, -2 left
+  if(s>=-1&&s<=1)pad.add('up');if(s>=3||s<=-3)pad.add('down');if(s>=1&&s<=3)pad.add('right');if(s<=-1&&s>=-3)pad.add('left')}
+ kick()}
+function joyEnd(e){if(e.pointerId!==joyId)return;joyId=null;JOY.forEach(d=>pad.delete(d));knob.style.transform='';joy.classList.remove('on')}
+joy.addEventListener('pointerdown',e=>{e.preventDefault();joyId=e.pointerId;try{joy.setPointerCapture(e.pointerId)}catch(_){}joy.classList.add('on');joyMove(e)});
+joy.addEventListener('pointermove',e=>{if(e.pointerId===joyId)joyMove(e)});
+for(const t of['pointerup','pointercancel','lostpointercapture'])joy.addEventListener(t,joyEnd);
+joy.addEventListener('contextmenu',e=>e.preventDefault());
+for(const b of $$('#pbtn [data-d]')){const d=b.dataset.d,on=e=>{e.preventDefault();pad.add(d);b.classList.add('on');kick()},off=()=>{pad.delete(d);b.classList.remove('on')};
+ b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);b.addEventListener('contextmenu',e=>e.preventDefault())}
+cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,live:false};try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.live&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<8)return;
+ drag.live=true;travel=null;face={v:dy>0?4:0,m:false};seenMove();Hr.a+=dx*.009;const m=-dy*.32;Hr.x+=Math.sin(Hr.a)*m;Hr.y-=Math.cos(Hr.a)*m;walkT+=Math.abs(m)*.02;drag.x=e.clientX;drag.y=e.clientY;kick()});
+const endDrag=e=>{if(drag&&!drag.live&&e.type==='pointerup'){const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*Hh/r.height;
+  for(let j=lmHits.length-1;j>=0;j--){const [a,b,w,h,ref]=lmHits[j];if(x>=a&&x<=a+w&&y>=b&&y<=b+h){sfx('tap');nearR===ref?enterNear():travelTo(REG[ref].x,REG[ref].y,ref);break}}}
+ drag=null;kick()};
+cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
+$('#lbls').addEventListener('click',e=>{const b=e.target.closest('.lbl');if(!b)return;const r=+b.dataset.r;sfx('tap');nearR===r?enterNear():travelTo(REG[r].x,REG[r].y,r)});
+mm.addEventListener('click',e=>{const r=mm.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*TW,y=(e.clientY-r.top)/r.height*TW;
+ let best=-1,bd=34*34;REG.forEach((R,i)=>{const d=(R.x-x)**2+(R.y-y)**2;if(d<bd){bd=d;best=i}});sfx('tap');best>=0?travelTo(REG[best].x,REG[best].y,best):travelTo(x,y)});
+const KM={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',KeyQ:'rotl',KeyE:'rotr'};
+const stageOn=()=>stage.offsetParent!==null;
+addEventListener('keydown',e=>{if(topO()||e.ctrlKey||e.metaKey||e.altKey)return;const a=document.activeElement;if(a&&a!==document.body&&!stage.contains(a))return;if(!stageOn())return;
+ const d=KM[e.code];if(d){e.preventDefault();keys.add(d);kick()}else if(e.key==='Enter'||e.key===' '){if(a===document.body||a===stage){e.preventDefault();enterNear()}}});
+addEventListener('keyup',e=>{const d=KM[e.code];if(d)keys.delete(d)});
+addEventListener('blur',()=>{keys.clear();pad.clear();joyId=null;knob.style.transform=''});
+new ResizeObserver(()=>resize()).observe(stage);
+
+/* ---------- sitemap parsing: sitemap.xml, llms.txt, URL lists, exported worlds ---------- */
+function normUrl(u){try{const x=new URL(String(u).trim());if(!/^https?:$/.test(x.protocol))return '';x.hash='';let p=x.pathname;if(p.length>1&&p.endsWith('/'))p=p.slice(0,-1);return x.protocol+'//'+x.host.toLowerCase()+p+x.search}catch(e){return ''}}
+function humanize(s){s=String(s).replace(/\.(html?|php|aspx?|md|mdx)$/i,'').replace(/[-_+]+/g,' ').replace(/\s+/g,' ').trim();return s?s[0].toUpperCase()+s.slice(1):''}
+function titleFrom(u){try{const x=new URL(u),seg=x.pathname.split('/').filter(Boolean);const l=seg.length?decodeURIComponent(seg[seg.length-1]):'';return humanize(l)||x.host}catch(e){return u}}
+function parseTexts(texts){const items=[],idx=[],seen=new Map();let withStatus=0;
+ const add=it=>{const u=normUrl(it.u);if(!u)return;if(seen.has(u)){const o=items[seen.get(u)];if(!o.t&&it.t)o.t=it.t;return}seen.set(u,items.length);items.push({...it,u});if(it.s||it.n)withStatus++};
+ for(const raw of texts){const s=raw.replace(/^\uFEFF/,'').trim();if(!s)continue;
+  if(/^<|<urlset|<sitemapindex/i.test(s.slice(0,600))){const doc=new DOMParser().parseFromString(s,'application/xml');if(doc.getElementsByTagName('parsererror').length)throw new Error('That XML could not be read. Check that it is a whole sitemap file.');
+   const urls=doc.getElementsByTagNameNS('*','url'),sms=doc.getElementsByTagNameNS('*','sitemap');
+   if(!urls.length&&sms.length){for(const m of sms){const l=m.getElementsByTagNameNS('*','loc')[0]?.textContent.trim();if(l)idx.push(l)}continue}
+   for(const x of urls){const q=n=>x.getElementsByTagNameNS(QNS,n)[0]?.textContent.trim()||'';const loc=x.getElementsByTagNameNS('*','loc')[0]?.textContent.trim();if(!loc)continue;
+    add({u:loc,t:q('title'),g:q('region'),pu:q('parent'),s:QST[q('status').toLowerCase()]||'',n:q('note'),d:q('desc')})}}
+  else if(/\]\(\s*https?:\/\//.test(s)){let sec='';const stack=[];
+   for(const line of s.split(/\r?\n/)){const h=/^#{2,3}\s+(.+)/.exec(line);if(h){sec=h[1].trim();stack.length=0;continue}
+    const m=/^(\s*)[-*+]\s+\[([^\]]+)\]\(\s*(https?:\/\/[^\s)]+)\s*\)(?::\s*(.*))?/.exec(line);if(!m)continue;
+    let u=m[3];if(/llms(-full)?\.txt$/i.test(u))continue;u=u.replace(/\/(index|readme)\.md$/i,'').replace(/\.md$/i,'');
+    const d=m[1].replace(/\t/g,'  ').length>>1;stack.length=Math.min(stack.length,d);const pu=stack.length?stack[stack.length-1]:'';
+    add({u,t:m[2].trim(),g:sec,pu,d:(m[4]||'').trim().slice(0,170)});stack.length=d;stack[d]=normUrl(u)}}
+  else for(const w of s.split(/\s+/))if(/^https?:\/\//i.test(w))add({u:w})}
+ return{items,idx,withStatus}}
+function toDef(p){const map=new Map(p.items.map((it,i)=>[it.u,i]));const out={u:[],t:[],g:[],p:[],d:[]};
+ p.items.forEach((it,i)=>{out.u.push(it.u);out.t.push(it.t||'');out.g.push(it.g||'');const pi=it.pu?map.get(normUrl(it.pu)):undefined;out.p.push(pi!=null&&pi<i?pi:-1);out.d.push(it.d||'')});return out}
+async function unzip(buf){const v=new DataView(buf),u8=new Uint8Array(buf),out=[];let o=0;
+ while(o+30<=u8.length&&v.getUint32(o,true)===0x04034b50){const fl=v.getUint16(o+6,true),me=v.getUint16(o+8,true);let cs=v.getUint32(o+18,true);const nl=v.getUint16(o+26,true),el=v.getUint16(o+28,true);
+  const name=new TextDecoder().decode(u8.subarray(o+30,o+30+nl)),ds=o+30+nl+el;if(fl&8)throw new Error('This zip uses a layout the page cannot read. Unzip it and add the files instead.');
+  const data=u8.subarray(ds,ds+cs);if(/\.(xml|txt|md)$/i.test(name)&&!name.startsWith('__MACOSX')){
+   if(me===0)out.push(new TextDecoder().decode(data));else if(me===8&&'DecompressionStream' in window)out.push(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text());}
+  o=ds+cs}return out}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function zip1(name,text){const nb=new TextEncoder().encode(name),db=new TextEncoder().encode(text);let crc=0xffffffff;for(const b of db)crc=CRC[(crc^b)&255]^(crc>>>8);crc=(crc^0xffffffff)>>>0;
+ const d=new Date(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+ const lh=new DataView(new ArrayBuffer(30)),ch=new DataView(new ArrayBuffer(46)),en=new DataView(new ArrayBuffer(22));
+ [[0,0x04034b50,4],[4,20,2],[6,0x800,2],[8,0,2],[10,tm,2],[12,dt,2],[14,crc,4],[18,db.length,4],[22,db.length,4],[26,nb.length,2],[28,0,2]].forEach(([o,v,s])=>s===4?lh.setUint32(o,v,true):lh.setUint16(o,v,true));
+ [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x800,2],[10,0,2],[12,tm,2],[14,dt,2],[16,crc,4],[20,db.length,4],[24,db.length,4],[28,nb.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,0,4]].forEach(([o,v,s])=>s===4?ch.setUint32(o,v,true):ch.setUint16(o,v,true));
+ const cdOff=30+nb.length+db.length,cdSize=46+nb.length;
+ [[0,0x06054b50,4],[4,0,2],[6,0,2],[8,1,2],[10,1,2],[12,cdSize,4],[16,cdOff,4],[20,0,2]].forEach(([o,v,s])=>s===4?en.setUint32(o,v,true):en.setUint16(o,v,true));
+ return new Blob([lh,nb,db,ch,nb,en],{type:'application/zip'})}
+
+/* ---------- skill-tree layout: learning order -> branching map ---------- */
+function rng32(s){return()=>{s=(s+0x6D2B79F5)|0;let t=Math.imul(s^(s>>>15),1|s);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}}
+/* the sitemap's regions in learning order grow a tree: each region hangs off an earlier one (usually the one just before it) */
+function treeEdges(order,rnd){const edges=[],kids={},dep={[order[0]]:0};
+ for(let q=1;q<order.length;q++){const c=[];for(let z=0;z<q;z++){const o=order[z];if((kids[o]||0)<3&&dep[o]<4)c.push([o,z===q-1?4:z===q-2?3:1])}
+  let p=order[q-1];if(c.length){let r=rnd()*c.reduce((s,x)=>s+x[1],0);p=c[0][0];for(const [o,w] of c){r-=w;if(r<=0){p=o;break}}}
+  edges.push([p,order[q]]);kids[p]=(kids[p]||0)+1;dep[order[q]]=dep[p]+1}
+ return edges}
+/* layers = steps from the start; the start sits at the bottom and the tree climbs; the seed decides lean, spread, wobble and which side each branch takes */
+function layoutTree(n,edges,seed){
+ const rnd=rng32(seed),adj=Array.from({length:n},()=>[]);for(const [a,b] of edges){adj[a].push(b);adj[b].push(a)}
+ const d=new Array(n).fill(-1);d[0]=0;const q=[0];for(let i=0;i<q.length;i++){const u=q[i];for(const v of adj[u])if(d[v]<0){d[v]=d[u]+1;q.push(v)}}
+ let L=Math.max(...d);for(let i=0;i<n;i++)if(d[i]<0)d[i]=++L;
+ const lay=Array.from({length:L+1},()=>[]);d.forEach((v,i)=>lay[v].push(i));
+ const top=135,base=TW-165,step=L?(base-top)/L:0,flip=rnd()<.5,X=new Array(n),Y=new Array(n),spread=.85+rnd()*.3,lean=(rnd()-.5)*.5;
+ X[0]=TW/2+(rnd()-.5)*140;Y[0]=base;let drift=0;
+ for(let l=1;l<=L;l++){const par=i=>{const ps=adj[i].filter(j=>d[j]===l-1);return ps.length?ps.reduce((s,j)=>s+X[j],0)/ps.length:TW/2};
+  const ks=lay[l].map(i=>({i,k:par(i)+(rnd()-.5)*70})).sort((a,b)=>a.k-b.k),m=ks.length,gap=Math.min(215*spread,(TW-300)/Math.max(1,m-1));
+  const mean=ks.reduce((s,o)=>s+par(o.i),0)/m;drift+=(rnd()-.5)*90+lean*40;const cx=clamp(mean*.55+TW/2*.45+drift,TW/2-150,TW/2+150);
+  ks.forEach((o,k)=>{X[o.i]=cx+(k-(m-1)/2)*gap*(1+(rnd()-.5)*.25)+(rnd()-.5)*gap*.14;Y[o.i]=base-l*step+(rnd()-.5)*step*.3})}
+ if(flip)for(let i=0;i<n;i++)X[i]=TW-X[i];
+ /* untangle: swap same-layer neighbours while that removes crossing roads */
+ const seg=(a,b,c,e)=>{if(a===c||a===e||b===c||b===e)return false;const o=(p,q,r)=>Math.sign((X[q]-X[p])*(Y[r]-Y[p])-(Y[q]-Y[p])*(X[r]-X[p]));return o(a,b,c)!==o(a,b,e)&&o(c,e,a)!==o(c,e,b)};
+ const crossings=()=>{let k=0;for(let i=0;i<edges.length;i++)for(let j=i+1;j<edges.length;j++)if(seg(edges[i][0],edges[i][1],edges[j][0],edges[j][1]))k++;return k};
+ for(let it=0,c=crossings();it<40&&c>0;it++){let best=c,bi=-1,bj=-1;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){if(d[i]!==d[j])continue;[X[i],X[j]]=[X[j],X[i]];[Y[i],Y[j]]=[Y[j],Y[i]];const k=crossings();[X[i],X[j]]=[X[j],X[i]];[Y[i],Y[j]]=[Y[j],Y[i]];if(k<best){best=k;bi=i;bj=j}}
+  if(bi<0)break;[X[bi],X[bj]]=[X[bj],X[bi]];[Y[bi],Y[bj]]=[Y[bj],Y[bi]];c=best}
+ const MIN=165,RMAX=TW/2*.84;
+ for(let it=0;it<90;it++){for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const dx=X[j]-X[i],dy=Y[j]-Y[i],dd=Math.hypot(dx,dy)||.01;if(dd<MIN){const f=(MIN-dd)/2/dd;X[i]-=dx*f;Y[i]-=dy*f;X[j]+=dx*f;Y[j]+=dy*f}}
+  for(let i=0;i<n;i++){const dx=X[i]-TW/2,dy=Y[i]-TW/2,r=Math.hypot(dx,dy);if(r>RMAX){X[i]=TW/2+dx*RMAX/r;Y[i]=TW/2+dy*RMAX/r}X[i]=clamp(X[i],80,TW-80);Y[i]=clamp(Y[i],80,TW-80)}}
+ return X.map((x,i)=>({x:Math.round(x),y:Math.round(Y[i])}))}
+
+const segX=(a,b,c,e)=>{const o=(p,q,r)=>Math.sign((q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x));return o(a,b,c)!==o(a,b,e)&&o(c,e,a)!==o(c,e,b)};
+/* ---------- turning a page list into a world ---------- */
+function buildWorld(def,id){const n=def.u.length,sd=fnv(id);
+ const segs=def.u.map(u=>{try{return new URL(u).pathname.split('/').filter(Boolean).map(s=>{try{return decodeURIComponent(s)}catch(e){return s}})}catch(e){return[]}});
+ const hosts=new Set(def.u.map(u=>{try{return new URL(u).host}catch(e){return''}}));if(hosts.size>1)segs.forEach((s,i)=>{try{s.unshift(new URL(def.u[i]).host)}catch(e){}});
+ let pre=0;if(n>1){const a=segs[0];while(pre<a.length&&segs.every(s=>s.length>pre&&s[pre]===a[pre]))pre++}
+ const rem=segs.map(s=>s.slice(pre)),useG=def.g&&def.g.some(Boolean),parents=new Set();rem.forEach(r=>{if(r.length>=2)parents.add(r[0])});
+ let gk;if(useG)gk=def.g.map(g=>g||'Other pages');
+ else{const ka=rem.map(r=>(r.length>=2||(r.length===1&&parents.has(r[0])))?[r[0]]:[]);
+  for(let pass=0;pass<3;pass++){const sz=new Map();ka.forEach(k=>{const j=k.join('/');sz.set(j,(sz.get(j)||0)+1)});let big='',bs=0;for(const [j,c] of sz)if(c>bs){bs=c;big=j}
+   if(bs<.45*n||bs<20||big==='')break;const d=big.split('/').length,kidSeg=new Set();rem.forEach((r,i)=>{if(ka[i].join('/')===big&&r.length>=d+2)kidSeg.add(r[d])});if(kidSeg.size<2)break;
+   rem.forEach((r,i)=>{if(ka[i].join('/')===big&&(r.length>=d+2||(r.length===d+1&&kidSeg.has(r[d]))))ka[i]=r.slice(0,d+1)})}
+  gk=ka.map(k=>k.join('/'))}
+ const order=[],size=new Map();gk.forEach(g=>{if(!size.has(g)){size.set(g,0);order.push(g)}size.set(g,size.get(g)+1)});
+ if(size.has('')){order.splice(order.indexOf(''),1);order.unshift('')}
+ const OTHER='\u0000other';let groups=order;
+ if(order.length>9){const big=[...order].sort((a,b)=>size.get(b)-size.get(a)).slice(0,8);groups=order.filter(g=>big.includes(g)).concat(OTHER)}
+ const gix=new Map(groups.map((g,j)=>[g,j])),gOf=g=>gix.has(g)?gix.get(g):gix.get(OTHER),gc=groups.map(()=>0);gk.forEach(g=>gc[gOf(g)]++);
+ let codex=-1;gc.forEach((c,j)=>{if(j>0&&groups[j]!==OTHER&&c>=.3*n&&c>=120&&(codex<0||c>gc[codex]))codex=j});
+ const pool=GEN_ORDER.filter(a=>!(groups.includes(OTHER)&&a==='tower')).concat(codex<0?['codex']:[]);let pi=0;
+ const arch=groups.map((g,j)=>j===codex?'codex':g===OTHER?'tower':pool[pi++]);
+ const prefix=segs[0]?segs[0].slice(0,pre):[];
+ const usedN=new Set(),REGs=groups.map((g,j)=>{const a=arch[j],real=g===''?(rem.some(r=>!r.length)?'Home':'Start'):g===OTHER?'Other pages':useG?g:humanize(g.split('/').pop());
+  return{...ARCH[a],a,n:genName(a,String(sd),j,usedN),real,tier:j===0?'Start here':j===codex?'Look up when needed':g===OTHER?'Outskirts':'Region',
+   blurb:`${gc[j]} page${gc[j]===1?'':'s'}${!useG&&g&&g!==OTHER?' under /'+prefix.concat(g).join('/')+'/':''}.`+(j===codex?' This is the biggest region, likely reference pages: mark them Reference and open one when you need it.':'')}});
+ const rts=groups.map(()=>[]),byPath=groups.map(()=>new Map()),nodeOf=new Array(n),explicit=[];
+ for(let i=0;i<n;i++){const g=gOf(gk[i]),p=def.p?def.p[i]:-1,t=def.t[i]||titleFrom(def.u[i]);
+  if(p>=0&&p<i&&gOf(gk[p])===g){nodeOf[i]={t,di:i,kids:[]};explicit.push([i,p]);continue}
+  const gs=(!useG&&gk[i]&&groups[g]!==OTHER)?gk[i].split('/').length:0,rel=rem[i].slice(gs),M=byPath[g];let par=null,path='';
+  for(let d=0;d<rel.length-1;d++){path+='/'+rel[d];let x=M.get(path);if(!x){x={t:humanize(rel[d])||rel[d],di:-1,kids:[],v:1};M.set(path,x);(par?par.kids:rts[g]).push(x)}par=x}
+  const key=path+'/'+(rel.length?rel[rel.length-1]:'');let nd=M.get(key);
+  if(nd&&nd.v){nd.v=0;nd.di=i;nd.t=t}else{nd={t,di:i,kids:[]};M.set(key,nd);(par?par.kids:rts[g]).push(nd)}nodeOf[i]=nd}
+ for(const [i,p] of explicit)nodeOf[p].kids.push(nodeOf[i]);
+ const T=[],U=[],K=[],P=[],R=[],V=[],Dd=[];
+ const emit=(nd,p,g)=>{const j=T.length;T.push(nd.t);U.push(nd.v?'':def.u[nd.di]);K.push(nd.v?'v'+j:keyOf(def.u[nd.di]));P.push(p);R.push(g);V.push(nd.v?1:0);Dd.push(nd.v?'':(def.d?.[nd.di]||''));for(const c of nd.kids)emit(c,j,g)};
+ rts.forEach((arr,g)=>arr.forEach(nd=>emit(nd,-1,g)));
+ const ROUTEs=groups.map((g,j)=>j).filter(j=>j!==codex).concat(codex>=0?[codex]:[]),rnd=rng32(sd^0x9e3779b9),ROADSs=treeEdges(ROUTEs,rnd);
+ {const lay=layoutTree(REGs.length,ROADSs,sd);REGs.forEach((R,i)=>{R.x=lay[i].x;R.y=lay[i].y});
+  for(let q=2;q<ROUTEs.length;q++){const a=ROUTEs[q-1],b=ROUTEs[q];if(!ROADSs.some(([x,y])=>(x===a&&y===b)||(x===b&&y===a))&&rnd()<.3&&Math.hypot(REGs[a].x-REGs[b].x,REGs[a].y-REGs[b].y)<330&&!ROADSs.some(([c,e])=>c!==a&&c!==b&&e!==a&&e!==b&&segX(REGs[a],REGs[b],REGs[c],REGs[e])))ROADSs.push([a,b])}}
+ return{D:{t:T,u:U,k:K,p:P,r:R,v:V,d:Dd,m:[],e:[]},REG:REGs,ROADS:ROADSs,ROUTE:ROUTEs}}
+
+/* ---------- data + derived ---------- */
+async function getData(){const r=await fetch('data.json');if(!r.ok)throw new Error('HTTP '+r.status);const rd=r.body&&r.body.getReader?r.body.getReader():null;if(!rd)return r.json();
+ const parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;const l=$('#load');if(l)l.textContent='Loading the world… '+Math.round(got/1024)+' KB'}
+ const all=new Uint8Array(got);let o=0;for(const p of parts){all.set(p,o);o+=p.length}return JSON.parse(new TextDecoder().decode(all))}
+function index(){N=D.t.length;isV=D.v&&D.v.some(Boolean)?i=>D.v[i]===1:()=>false;kids=Array.from({length:N},()=>[]);roots=REG.map(()=>[]);regPages=REG.map(()=>[]);depth=new Int16Array(N);
+ for(let i=0;i<N;i++){const p=D.p[i];if(p<0)roots[D.r[i]].push(i);else kids[p].push(i);regPages[D.r[i]].push(i);depth[i]=p<0?0:depth[p]+1}
+ outE=Array.from({length:N},()=>[]);inE=Array.from({length:N},()=>[]);for(let j=0;j<D.e.length;j+=2){outE[D.e[j]].push(D.e[j+1]);inE[D.e[j+1]].push(D.e[j])}
+ hub=inE.map(l=>l.filter(a=>REG[D.r[a]].a!=='codex').length);ORDER=[];for(const r of ROUTE)for(const i of regPages[r])if(!isV(i))ORDER.push(i);pos=new Int32Array(N).fill(-1);ORDER.forEach((i,o)=>pos[i]=o);
+ TL=D.t.map(t=>t.toLowerCase());keyIdx=new Map();D.k.forEach((k,i)=>{if(!isV(i))keyIdx.set(k,i)});subTot=new Int32Array(N);subDone=new Int32Array(N);
+ const sz=new Int32Array(N);for(let i=N-1;i>=0;i--){sz[i]++;if(D.p[i]>=0)sz[D.p[i]]+=sz[i]}for(const R of roots)for(const i of R)if(sz[i]<=40&&R.length<=60)open.add(i)}
+const isCodex=i=>REG[D.r[i]].a==='codex';
+function recount(){cnt=REG.map(()=>({l:0,s:0,r:0,b:0,x:0,'0':0,tot:0}));subTot.fill(0);subDone.fill(0);
+ for(let i=N-1;i>=0;i--){if(!isV(i)){const c=code(i);cnt[D.r[i]][c]++;cnt[D.r[i]].tot++;subTot[i]++;if(c!=='0')subDone[i]++}const p=D.p[i];if(p>=0){subTot[p]+=subTot[i];subDone[p]+=subDone[i]}}}
+const lvl=x=>Math.floor(Math.sqrt(x/12))+1,need=l=>12*(l-1)**2,title=l=>TITLES.filter(t=>t[0]<=l).pop()[1];
+function totals(){let xp=0,un=0,tot=0;for(const c of cnt){xp+=c.l*10+c.s*3+c.r;un+=c['0'];tot+=c.tot}let all=xp;for(const w in prefs.xpBy)if(w!==WID&&worlds[w])all+=prefs.xpBy[w]|0;return{xp,all,un,tot,L:lvl(all)}}
+function hud(){$('#pn').textContent=prefs.name||'Traveler';$('#wn').textContent=worlds[WID]?.name||'';if(!D)return;const {xp,all,un,tot,L}=totals(),a=need(L),b=need(L+1),ch=tot?Math.floor((tot-un)/tot*100):0;
+ $('#lv').textContent='Lv '+L;$('#ttl').textContent=title(L);$('#xpb i').style.width=((all-a)/(b-a)*100).toFixed(1)+'%';$('#xpn').textContent=all+' XP · next level at '+b;$('#chn').textContent=ch+'%';
+ if(prefs.xpBy[WID]!==xp||prefs.chBy[WID]!==ch){prefs.xpBy[WID]=xp;prefs.chBy[WID]=ch;meDirty=true;schedFlush(2500)}
+ REG.forEach((R,r)=>{const s=lbls[r]?.querySelector('small');if(s)s.textContent=pct(cnt[r])+'% charted'})}
+
+/* ---------- status changes ---------- */
+let pend=[],inflight=[],meDirty=false;
+function touch(i){const k=D.k[i];pend[bucket(k)].add(k);schedFlush();saveLocal()}
+function setMany(list,c,label){const before=totals(),bc=cnt.map(x=>x['0']),prev=[],now=Date.now();
+ for(const i of list){if(isV(i))continue;const k=D.k[i],was=code(i);if(was===c)continue;prev.push([i,was]);if(c==='0')delete st.s[k];else{st.s[k]=c;delete st.w[k]}st.t[k]=now;touch(i)}
+ if(!prev.length)return 0;undo={prev,label};after(before,bc);return prev.length}
+function undoLast(){if(!undo)return;const before=totals(),bc=cnt.map(x=>x['0']),now=Date.now();for(const [i,c] of undo.prev){const k=D.k[i];if(c==='0')delete st.s[k];else st.s[k]=c;st.t[k]=now;touch(i)}undo=null;after(before,bc,true);toast('Undone.')}
+let fogT=0;
+function refog(){clearTimeout(fogT);fogT=setTimeout(()=>{bakeFog();draw(performance.now());drawMini()},250)}
+function after(before,bc,quiet){recount();hud();refresh();refog();if(quiet)return;
+ const a=totals();if(a.L>before.L){sfx('lv');banner('Level up!','Lv '+a.L+' · '+title(a.L))}
+ else{const r=cnt.findIndex((x,j)=>x.tot&&!x['0']&&bc[j]>0);if(r>=0){sfx('reg');banner('Region charted!',REG[r].n+' · '+REG[r].real)}}}
+function refresh(){if(!D)return;keepFocus(()=>{if(!$('#v-region').hidden&&curReg>=0){regStats();drawTree()}if(!$('#v-world').hidden)drawWorld();if(!$('#v-quests').hidden)drawQuests()});if(shI>=0)fillSheet()}
+function keepFocus(fn){const a=document.activeElement,sel=a&&a.dataset?['i','t','b','r','w','q','m'].map(k=>a.dataset[k]!=null?`[data-${k}="${a.dataset[k]}"]`:'').join(''):'';const cls=a?.classList?.[0];fn();if(sel&&cls&&!document.activeElement?.isConnected){$('.'+cls+sel)?.focus()}}
+
+/* ---------- world panel ---------- */
+function firstUnseen(){for(const i of ORDER)if(!isCodex(i)&&code(i)==='0')return i;return -1}
+function drawWorld(){const i=firstUnseen();
+ $('#nextq').innerHTML=i<0?'<span class="k">All charted</span><h2>Every main-path page has a status.</h2><p>Check Later in the quest log for pages you saved for another day.</p>'
+  :`<span class="k">Next quest</span><h2>${esc(D.t[i])}</h2><button class="go" data-i="${i}">Start ▶</button><p>${esc(REG[D.r[i]].real)}${D.p[i]>=0?' · '+esc(D.t[D.p[i]]):''}${D.m[i]?' · about '+D.m[i]+' min':''}</p>`;
+ $('#regs').innerHTML=REG.map((R,r)=>{const c=cnt[r],ch=pct(c);
+  return `<div class="rg"><button class="rgo" data-r="${r}"><img src="${R.ico||LMU[R.a]}" alt="" width="56" height="56"><span><b>${esc(R.real)}</b><small>${esc(R.n)} · ${esc(R.tier)}</small><span class="bar"><i style="width:${ch}%"></i></span><small>${ch}% charted · ${c.l} learned · ${c.tot} pages</small></span></button><button class="walk" data-w="${r}">Walk there</button></div>`}).join('')}
+$('#v-world').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.i)openSheet(+b.dataset.i);else if(b.dataset.r){sfx('tap');go('r-'+REG[+b.dataset.r].a)}else if(b.dataset.w){const r=+b.dataset.w;sfx('tap');stage.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});travelTo(REG[r].x,REG[r].y,r)}});
+
+/* ---------- region skill tree ---------- */
+const LIM=250;
+function showRegion(r){if(curReg!==r)$('#panel').scrollTop=0;curReg=r;const R=REG[r];$('#rn').textContent=R.n;$('#rreal').textContent=R.real+' · '+R.tier+' · '+cnt[r].tot+' pages';$('#rblurb').textContent=R.blurb;$('#rart').src=LMU[R.a];$('#rexp').textContent='Expand all';regStats();drawTree()}
+function regStats(){const c=cnt[curReg];$('#rseg').innerHTML=CODES.map(k=>c[k]?`<i style="width:${c[k]/c.tot*100}%;background:${COL[k]}"></i>`:'').join('');
+ $('#rseg').setAttribute('aria-label',CODES.map(k=>NAMES[k]+' '+c[k]).join(', '));$('#rleg').innerHTML=CODES.map(k=>`<span><i class="gem g${k}"></i>${NAMES[k]} ${c[k]}</span>`).join('')}
+function rowHTML(i){const n=kids[i].length,c=code(i),op=open.has(i),t=esc(D.t[i]),v=isV(i),nw=!v&&c==='0'&&st.w[D.k[i]];
+ return `<div class="tr${i===lastI?' cur':''}" style="--d:${depth[i]}" data-c="${c}">`+(n?`<button class="cv" data-t="${i}" aria-expanded="${op}" aria-label="${op?'Collapse':'Expand'} ${t}">${op?'▾':'▸'}</button>`:'<span class="cv"></span>')+
+ (v?`<button class="nd" data-t="${i}" aria-expanded="${op}"><i class="gem gv"></i><span class="tt">${t}</span><span class="kc">${subDone[i]}/${subTot[i]}</span></button>`
+  :`<button class="nd" data-i="${i}" aria-label="${t}, ${NAMES[c]}"><i class="gem g${c}"></i><span class="tt">${t}</span>${nw?'<b class="nw">New</b>':''}${n?`<span class="kc">${subDone[i]}/${subTot[i]}</span>`:''}<span class="mt">${hub[i]>=8?'<b class="hb" title="Many pages link here">★</b> ':''}${st.o[D.k[i]]?'<i class="fp" title="Opened"></i>':''}${D.m[i]?D.m[i]+'m':''}</span></button>`)+
+ (n?`<button class="more" data-b="${i}" aria-label="Actions for ${t}">⋯</button>`:'')+'</div>'}
+function drawTree(){const out=[];const walk=(arr,key,d)=>{const L=lim.get(key)||LIM;for(const i of arr.slice(0,L)){out.push(rowHTML(i));if(open.has(i)&&kids[i].length)walk(kids[i],i,depth[i]+1)}
+  if(arr.length>L)out.push(`<div class="tr" style="--d:${d}"><span class="cv"></span><button class="nd mo" data-m="${key}">Show ${Math.min(LIM,arr.length-L)} more of ${arr.length-L} ▾</button></div>`)};
+ walk(roots[curReg],'r'+curReg,0);$('#tree').innerHTML=out.join('')}
+$('#tree').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.m){const k=/^r/.test(b.dataset.m)?b.dataset.m:+b.dataset.m;lim.set(k,(lim.get(k)||LIM)+LIM);drawTree()}
+ else if(b.dataset.t){const i=+b.dataset.t;open.has(i)?open.delete(i):open.add(i);sfx('tap');keepFocus(drawTree)}
+ else if(b.dataset.b)branchMenu(subtree(+b.dataset.b),D.t[+b.dataset.b]);else if(b.dataset.i)openSheet(+b.dataset.i)});
+function subtree(i){const out=[],w=j=>{out.push(j);kids[j].forEach(w)};w(i);return out}
+$('#rnext').onclick=()=>{const i=regPages[curReg].find(j=>!isV(j)&&code(j)==='0');if(i==null){sfx('no');toast('Every page here has a status.')}else openSheet(i)};
+$('#rall').onclick=()=>branchMenu(regPages[curReg],REG[curReg].n+' (whole region)');
+$('#rexp').onclick=()=>{const all=regPages[curReg].filter(i=>kids[i].length),allOpen=all.every(i=>open.has(i));all.forEach(i=>allOpen?open.delete(i):open.add(i));$('#rexp').textContent=allOpen?'Expand all':'Collapse all';drawTree()};
+function branchMenu(list,name){list=list.filter(i=>!isV(i));const un=list.filter(i=>code(i)==='0');$('#bmt').textContent=name;$('#bmp').textContent=`${list.length} pages · ${un.length} unseen`;
+ const A=[['r','Mark unseen pages as Reference'],['x','Mark unseen pages as Skipped'],['b','Mark unseen pages as Later'],['s','Mark unseen pages as Skimmed'],['L','Mark every page as Learned'],['0','Reset every page to Unseen']];
+ $('#bma').innerHTML=A.map(([k,t])=>`<button data-a="${k}"><i class="gem g${k==='L'?'l':k}"></i> ${t}</button>`).join('');
+ $('#bma').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.a,tgt=k==='L'||k==='0'?list:un,c=k==='L'?'l':k;hideO('#bm');const n=setMany(tgt,c,name);
+  if(n){sfx(c);toast(`${n} page${n>1?'s':''} set to ${NAMES[c]}.`,true)}else toast('Nothing to change.')};showO('#bm')}
+
+/* ---------- page sheet ---------- */
+function openSheet(i){if(isV(i))return;shI=i;lastI=i;for(let p=D.p[i];p>=0;p=D.p[p])open.add(p);sfx('tap');
+ if(!$('#v-region').hidden&&curReg!==D.r[i])go('r-'+REG[D.r[i]].a);else if(!$('#v-region').hidden)drawTree();
+ $('#shl').open=false;$('#shb').open=false;fillSheet(true);if($('#sheet').hidden)showO('#sheet','#sho')}
+function fillSheet(fresh){const i=shI;if(i<0||!D||i>=N)return;const k=D.k[i],c=code(i),crumbs=[];for(let p=D.p[i];p>=0;p=D.p[p])crumbs.unshift(D.t[p]);
+ $('#shc').textContent=[REG[D.r[i]].real,...crumbs].join(' › ');$('#sht').textContent=D.t[i];$('#shd').textContent=D.d[i]||'';$('#shd').hidden=!D.d[i];
+ const links=D.e.length>0,bits=[];if(D.m[i])bits.push('About '+D.m[i]+' min read');if(links)bits.push(`${inE[i].length} page${inE[i].length===1?' links':'s link'} here`,`${outE[i].length} link${outE[i].length===1?'':'s'} out`);
+ bits.push(url(i).replace(/^https?:\/\//,''));if(st.o[k])bits.push('opened before');$('#shm').textContent=bits.join(' · ');
+ $('#sho').href=/^https?:\/\//.test(url(i))?url(i):'#';
+ $('#shs').innerHTML=CODES.map(s=>`<button data-c="${s}" aria-pressed="${s===c}"><i class="gem g${s}"></i><span>${NAMES[s]}<small>${HELP[s]}${XP[s]?' · +'+XP[s]+' XP':''}</small></span></button>`).join('');
+ const lk=(arr,el,lab)=>{$(el).hidden=!links;if(!links)return;const s=[...arr].sort((a,b)=>isCodex(a)-isCodex(b)||pos[a]-pos[b]),more=s.length-30;$(el+' summary').textContent=`${lab} (${s.length})`;
+  $(el+' .lk').innerHTML=s.length?s.slice(0,30).map(j=>pageBtn(j)).join('')+(more>0?`<p class="empty">and ${more} more</p>`:''):'<p class="empty">None.</p>'};
+ lk(outE[i],'#shl','Paths from here');lk(inE[i],'#shb','Paths leading here');
+ const j=$('#shj');if(fresh||document.activeElement!==j)j.value=st.n[k]||''}
+function pageBtn(i,extra){return `<button class="pb" data-i="${i}"><i class="gem g${code(i)}"></i><span><span class="tt">${esc(D.t[i])}</span><small>${esc(REG[D.r[i]].real)}${D.p[i]>=0?' · '+esc(D.t[D.p[i]]):''}${extra?' · '+esc(extra):''}${D.m[i]?' · '+D.m[i]+' min':''}</small></span></button>`}
+$('#shs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c,n=setMany([shI],c,D.t[shI]);if(n){sfx(c);toast((XP[c]?'+'+XP[c]+' XP · ':'')+NAMES[c],true)}$('#shs [data-c="'+c+'"]')?.focus()});
+$('#sho').addEventListener('click',()=>{const k=D.k[shI];if(!st.o[k]){st.o[k]=1;touch(shI)}});
+$('#shj').addEventListener('input',e=>{const k=D.k[shI],v=e.target.value.slice(0,2000);if(v)st.n[k]=v;else delete st.n[k];st.t[k]=Date.now();touch(shI)});
+function nextUnseen(from){const any=isCodex(from);for(let o=pos[from]+1;o<ORDER.length;o++){const i=ORDER[o];if(code(i)==='0'&&(any||!isCodex(i)))return i}for(let o=0;o<pos[from];o++){const i=ORDER[o];if(code(i)==='0'&&(any||!isCodex(i)))return i}return -1}
+$('#shn').onclick=()=>{const i=nextUnseen(shI);if(i<0){sfx('no');toast('No unseen pages left on this path.')}else openSheet(i)};
+$('#shp').onclick=()=>{const o=pos[shI];if(o>0)openSheet(ORDER[o-1])};
+$('#sheet').addEventListener('click',e=>{const b=e.target.closest('.lk .pb');if(b)openSheet(+b.dataset.i)});
+$('#sheet').addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.ctrlKey||e.metaKey||e.altKey)return;const n='123456'.indexOf(e.key);
+ if(n>=0){e.preventDefault();$(`#shs [data-c="${CODES[n]}"]`).click()}else if(e.key==='n')$('#shn').click();else if(e.key==='p')$('#shp').click()});
+function closeSheet(){shI=-1;refresh();const b=$(`.nd[data-i="${lastI}"]`);if(b&&!$('#v-region').hidden){b.focus();b.scrollIntoView({block:'nearest'})}}
+
+/* ---------- quests, find, menu ---------- */
+function drawQuests(){const links=D.e.length>0;$('#qtabs [data-q="rumor"]').hidden=!links;if(!links&&qtab==='rumor')qtab='next';
+ $$('#qtabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.q===qtab));let list=[],help='',ex=()=>'';
+ if(qtab==='next'){help='The next unseen pages along the main path, in the site\'s own order. Codex regions are left out.';for(const i of ORDER){if(!isCodex(i)&&code(i)==='0'){list.push(i);if(list.length>=15)break}}}
+ else if(qtab==='rumor'){help='Unseen pages that many other pages link to. These are the ones not to miss.';list=ORDER.filter(i=>code(i)==='0'&&!isCodex(i)&&hub[i]>0).sort((a,b)=>hub[b]-hub[a]).slice(0,20);ex=i=>'linked from '+hub[i]+' pages'}
+ else if(qtab==='later'){help='Pages you marked Later.';list=ORDER.filter(i=>code(i)==='b')}
+ else{help='Pages you changed most recently.';list=Object.entries(st.t).sort((a,b)=>b[1]-a[1]).map(([k])=>keyIdx.get(k)).filter(i=>i!=null).slice(0,25)}
+ $('#qhelp').textContent=help;$('#ql').innerHTML=list.length?list.map(i=>pageBtn(i,ex(i))).join(''):'<p class="empty">Nothing here yet.</p>'}
+$('#qtabs').onclick=e=>{const b=e.target.closest('button');if(b){qtab=b.dataset.q;sfx('tap');drawQuests()}};
+$('#ql').onclick=e=>{const b=e.target.closest('.pb');if(b)openSheet(+b.dataset.i)};
+const fq=$('#fq');let fT=0;fq.addEventListener('input',()=>{clearTimeout(fT);fT=setTimeout(doFind,120)});
+function doFind(){if(!D)return;const q=fq.value.trim().toLowerCase();if(q.length<2){$('#fr').innerHTML='<p class="empty">Type at least 2 letters.</p>';return}
+ const a=[],b=[],c=[];for(let i=0;i<N;i++){if(isV(i))continue;const t=TL[i];if(t.startsWith(q))a.push(i);else if(t.includes(q))b.push(i);else if(D.u[i].toLowerCase().includes(q))c.push(i)}
+ const all=a.concat(b,c);$('#fr').innerHTML=all.length?all.slice(0,40).map(i=>pageBtn(i)).join('')+(all.length>40?`<p class="empty">Showing 40 of ${all.length}. Type more to narrow it.</p>`:''):'<p class="empty">No pages match.</p>'}
+$('#fr').onclick=e=>{const b=e.target.closest('.pb');if(b){hideO('#find',true);openSheet(+b.dataset.i)}};
+$('#bfind').onclick=()=>{sfx('tap');showO('#find','#fq');doFind()};
+$('#bmenu').onclick=()=>{sfx('tap');$('#pname').value=prefs.name;sndBtn();ambBtn();showO('#menu','#pname')};
+$('#mleg').innerHTML=CODES.map(s=>`<span><i class="gem g${s}"></i>${NAMES[s]} <small>${HELP[s]}${XP[s]?' · +'+XP[s]+' XP':''}</small></span>`).join('');
+$('#pname').addEventListener('input',e=>{prefs.name=e.target.value.slice(0,18)||'Traveler';hud();meDirty=true;schedFlush();saveLocal()});
+
+/* ---------- saving a file (the host's download capability if it has one, else a normal download) ---------- */
+async function saveBytes(bytes,name,mime){let dl=null;try{dl=await dlP}catch(e){}
+ if(dl){try{await dl.save({filename:name,data:bytes});return true}catch(e){if(e&&e.code==='declined')return 'declined'}}
+ try{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([bytes],{type:mime}));a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return true}catch(e){return false}}
+const cvBlob=c=>new Promise(r=>c.toBlob(r,'image/png'));
+
+/* ---------- hero sheet: export, import, reset ---------- */
+const hmsg=t=>{$('#hmsg').textContent=t};
+const heroPrev=()=>{$('#hprev').src=heroSheet().toDataURL('image/png')};
+$('#mhero').onclick=()=>{sfx('tap');heroPrev();hmsg(lsGet('hero')?'Using your own hero.':'Using the default hero.');showO('#hero','#hexp')};
+$('#hexp').onclick=async()=>{const b=await cvBlob(heroSheet());if(!b)return;const r=await saveBytes(new Uint8Array(await b.arrayBuffer()),'hero-sheet.png','image/png');if(r!=='declined')hmsg(r?'Download started: hero-sheet.png (80×72). If nothing appeared, press and hold the picture above to save it.':'The download was blocked. Press and hold the picture above to save it.')};
+$('#himp').onclick=()=>$('#hfile').click();
+$('#hfile').onchange=()=>{const f=$('#hfile').files[0];$('#hfile').value='';if(!f)return;
+ if(f.size>2e6){hmsg('That file is too big for a hero sheet.');return}if(f.type&&f.type!=='image/png'){hmsg('Please choose a PNG file.');return}
+ const rd=new FileReader();rd.onerror=()=>hmsg('That file could not be read.');
+ rd.onload=()=>{const im=new Image();im.onerror=()=>hmsg('That file could not be read as an image.');
+  im.onload=()=>{try{heroApply(heroFromImage(im));lsSet('hero',heroSheet().toDataURL('image/png'));heroPrev();hmsg('Hero imported. It is saved on this device.');sfx('reg')}catch(e){hmsg(e.message);sfx('no')}};im.src=rd.result};rd.readAsDataURL(f)};
+$('#hrst').onclick=()=>{heroApply(HERO0);lsDel('hero');heroPrev();hmsg('Back to the default hero.');sfx('tap')};
+
+/* ---------- share card: one 1200x630 PNG ---------- */
+const shareUrl=()=>{try{const h=location.hostname;if(/\.github\.io$/i.test(h))return h+location.pathname.replace(/index\.html$/,'').replace(/\/$/,'')}catch(e){}return ''};
+async function drawCard(showName){
+ try{await Promise.race([Promise.all([document.fonts.load("16px 'Press Start 2P'"),document.fonts.load("16px 'DotGothic16'")]),new Promise(r=>setTimeout(r,1500))])}catch(e){}
+ const PX="'Press Start 2P',ui-monospace,monospace",TX="'DotGothic16',system-ui,sans-serif",W=1200,H=630,c=cvs(W,H),g=c.getContext('2d');g.imageSmoothingEnabled=false;
+ const t=totals(),L=t.L,a=need(L),b=need(L+1),tot=t.tot,seen=tot-t.un,ch=tot?Math.floor(seen/tot*100):0,cs={l:0,s:0,r:0,b:0,x:0,'0':0},n=v=>v.toLocaleString('en');
+ for(const k of cnt)for(const j in cs)cs[j]+=k[j];
+ const txt=(s,x,y,font,col,al)=>{g.font=font;g.fillStyle=col;g.textAlign=al||'left';g.textBaseline='alphabetic';g.fillText(s,x,y)};
+ const fit=(s,fam,max,start,min)=>{for(let z=start;z>=min;z-=2){g.font=z+'px '+fam;if(g.measureText(s).width<=max)return[z,s]}g.font=min+'px '+fam;while(s.length>3&&g.measureText(s+'…').width>max)s=s.slice(0,-1);return[min,s+'…']};
+ const box=(x,y,w,h,edge,fill)=>{g.fillStyle=edge;g.fillRect(x,y,w,h);g.fillStyle=fill;g.fillRect(x+3,y+3,w-6,h-6)};
+ // frame, sky and stars
+ g.fillStyle='#e9edff';g.fillRect(0,0,W,H);g.save();g.beginPath();g.rect(8,8,W-16,H-16);g.clip();
+ const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0b1050');bg.addColorStop(1,'#1a2a8c');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ const rnd=rng32(fnv('card'+WID));for(let i=0;i<120;i++){g.globalAlpha=.2+rnd()*.5;g.fillStyle='#fff';const z=rnd()<.2?4:2;g.fillRect((rnd()*W)&~1,(rnd()*H)&~1,z,z)}g.globalAlpha=1;g.restore();
+ g.fillStyle='#ffd23f';for(const [x,y] of [[14,14],[W-22,14],[14,H-22],[W-22,H-22]])g.fillRect(x,y,8,8);
+ // left column
+ const X=48,CW=552;
+ txt('LEARNING JOURNEY',X,62,'16px '+PX,'#ffd23f');txt(new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),X+CW,62,'20px '+TX,'#b9c1f0','right');
+ const [z,wn]=fit(worlds[WID]?.name||'Docs',PX,CW,40,16);txt(wn,X+3,124,z+'px '+PX,'#000a');txt(wn,X,121,z+'px '+PX,'#ffffff');
+ g.fillStyle='#0005';g.beginPath();g.ellipse(X+32,252,30,6,0,0,7);g.fill();g.drawImage(HERO[4][0],X,154,64,96);
+ const ly=showName?214:198;
+ if(showName)txt((prefs.name||'Traveler'),X+88,180,'26px '+TX,'#ffffff');
+ {const [zz,s]=fit('Lv '+L+' · '+title(L),PX,CW-88,18,12);txt(s,X+88,ly,zz+'px '+PX,'#ffd23f')}
+ txt(n(t.all)+' XP earned',X+88,ly+30,'20px '+TX,'#b9c1f0');
+ box(X,274,CW,22,'#e9edff55','#070820');{const f=Math.max(0,Math.min(1,(t.all-a)/(b-a))),fw=Math.round((CW-8)*f);g.fillStyle='#ffd23f';g.fillRect(X+4,278,fw,14);g.fillStyle='#fff3a8';g.fillRect(X+4,278,fw,4)}
+ txt('Next level at '+n(b)+' XP',X,326,'18px '+TX,'#b9c1f0');
+ txt(ch+'% charted',X,386,'22px '+PX,'#ffd23f');txt(n(seen)+' of '+n(tot)+' pages',X+CW,386,'20px '+TX,'#dfe4ff','right');
+ box(X,398,CW,30,'#e9edff55','#070820');{let acc=0;const iw=CW-8;for(const k of CODES){const x0=Math.round(acc/Math.max(1,tot)*iw);acc+=cs[k];const x1=Math.round(acc/Math.max(1,tot)*iw);if(x1>x0){g.fillStyle=COL[k];g.fillRect(X+4+x0,402,x1-x0,22)}}}
+ ['l','s','r','b'].forEach((k,i)=>{const x=X+i*141;box(x,448,129,76,COL[k],'#070820');txt(n(cs[k]),x+12,488,'22px '+PX,'#ffffff');txt(NAMES[k],x+12,514,'18px '+TX,COL[k])});
+ txt('DOCS QUEST MAP',X,596,'12px '+PX,'#b9c1f0');{const u=shareUrl();if(u)txt(u,X+CW,596,'18px '+TX,'#b9c1f0','right')}
+ // right: the overworld
+ const PXo=640,PYo=36,PW=524,PH=558;box(PXo,PYo,PW,PH,'#e9edff','#0f3a8a');g.save();g.beginPath();g.rect(PXo+6,PYo+6,PW-12,PH-12);g.clip();
+ g.fillStyle='#1346a4';for(let y=PYo+6;y<PYo+PH;y+=16)for(let x=PXo+6+((y/16)&1)*16;x<PXo+PW;x+=32)g.fillRect(x,y,16,16);
+ const sz=REG.length>10?48:64,xs=REG.map(R=>R.x),ys=REG.map(R=>R.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),
+  iw=PW-12-sz*2.2,ih=PH-12-sz*2.2-30,sc=Math.min(iw/Math.max(1,x1-x0),ih/Math.max(1,y1-y0),1.2),ox=PXo+PW/2-(x0+x1)/2*sc,oy=PYo+PH/2+sz*.55-(y0+y1)/2*sc,P=R=>[ox+R.x*sc,oy+R.y*sc];
+ g.lineCap='round';for(const [w,col] of [[12,'#0000003a'],[6,'#e8d9a0']]){g.lineWidth=w;g.strokeStyle=col;for(const [i,j] of ROADS){if(!REG[i]||!REG[j])continue;const [ax,ay]=P(REG[i]),[bx,by]=P(REG[j]);g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke()}}
+ REG.forEach((R,r)=>{const [x,y]=P(R),cn=cnt[r],pc=pct(cn),full=cn&&cn.tot&&!cn['0'];
+  g.fillStyle='#3f9b4a';g.globalAlpha=pc?.9:.45;g.beginPath();g.ellipse(x,y-2,sz*.78,sz*.26,0,0,7);g.fill();g.fillStyle='#7fcf6a';g.beginPath();g.ellipse(x,y-4,sz*.6,sz*.18,0,0,7);g.fill();
+  g.globalAlpha=pc?1:.5;g.drawImage(R.spr||LMS[R.a],x-sz/2,y-sz,sz,sz);g.globalAlpha=1;
+  if(full){const fs=sz/26;g.drawImage(FLAG,x+sz*.18,y-sz-11*fs,8*fs,11*fs)}
+  const nm=R.n.length>LBLMAX?R.n.slice(0,LBLMAX-1)+'…':R.n;g.font='17px '+TX;g.textAlign='center';g.lineJoin='round';g.lineWidth=5;g.strokeStyle='#070820';g.strokeText(nm,x,y+20);g.fillStyle='#ffffff';g.fillText(nm,x,y+20);
+  g.font='11px '+PX;g.strokeText(pc+'%',x,y+38);g.fillStyle=full?'#ffd23f':'#cfd8ff';g.fillText(pc+'%',x,y+38)});
+ g.restore();
+ return c}
+let cardCv=null,cardRun=0;
+async function renderCard(){const my=++cardRun;let cv;try{cv=await drawCard($('#sname').checked)}catch(e){$('#smsg').textContent='The picture could not be drawn.';return}if(my!==cardRun)return;cardCv=cv;$('#scard').src=cv.toDataURL('image/png')}
+$('#mshare').onclick=()=>{if(!D){toast('The map is still loading.');return}sfx('tap');cardCv=null;$('#scard').removeAttribute('src');
+ $('#scp').hidden=!(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write);let sh=false;try{sh=!!(navigator.canShare&&navigator.canShare({files:[new File([new Uint8Array(1)],'a.png',{type:'image/png'})]}))}catch(e){}$('#ssh').hidden=!sh;
+ showO('#share','#sdl');renderCard()};
+$('#sname').onchange=renderCard;
+const cardName=()=>slug(worlds[WID].name)+'-learning-journey.png';
+$('#sdl').onclick=async()=>{if(!cardCv)return;const b=await cvBlob(cardCv);if(!b)return;const r=await saveBytes(new Uint8Array(await b.arrayBuffer()),cardName(),'image/png');if(r!=='declined')toast(r?'Download started. If nothing appeared, press and hold the picture to save it.':'The download was blocked. Press and hold the picture to save it.')};
+$('#scp').onclick=async()=>{if(!cardCv)return;try{await navigator.clipboard.write([new ClipboardItem({'image/png':await cvBlob(cardCv)})]);toast('Picture copied.')}catch(e){toast('Copy was blocked. Download it or press and hold the picture instead.')}};
+$('#ssh').onclick=async()=>{if(!cardCv)return;try{const b=await cvBlob(cardCv);await navigator.share({files:[new File([b],cardName(),{type:'image/png'})],title:'My learning journey'})}catch(e){}};
+function ambBtn(){const b=$('#mamb'),on=prefs.amb!==0;b.textContent='Ambience: '+(on?'on':'off');b.setAttribute('aria-pressed',on)}
+$('#mamb').onclick=()=>{prefs.amb=prefs.amb===0?1:0;ambBtn();ambSync();sfx('tap');meDirty=true;schedFlush();saveLocal()};
+function sndBtn(){const b=$('#msnd');b.textContent='Sound effects: '+(prefs.snd?'on':'off');b.setAttribute('aria-pressed',!!prefs.snd)}
+$('#msnd').onclick=()=>{prefs.snd=prefs.snd?0:1;sndBtn();sfx('tap');meDirty=true;schedFlush();saveLocal()};
+$('#mcopy').onclick=async()=>{const t=JSON.stringify({app:'docs-quest-map',v:1,world:worlds[WID].name,s:st.s,n:st.n,o:st.o,t:st.t});try{await navigator.clipboard.writeText(t);toast('Backup of this world copied. Paste it somewhere safe.')}catch(e){$('#mrest').value=t;$('#mrest').closest('details').open=true;toast('Copy was blocked, so the backup is in the box below. Select it and copy.')}};
+$('#mrbtn').onclick=()=>{let v;try{v=JSON.parse($('#mrest').value)}catch(e){toast('That backup could not be read.');return}if(!v||v.app!=='docs-quest-map'){toast('That is not a quest map backup.');return}
+ ask(`Replace your progress in ${worlds[WID].name} with this backup?`,'Restore',()=>{const before=totals(),bc=cnt.map(x=>x['0']);for(const f of F5)st[f]=clean(f,v[f]);allPend();saveLocal();after(before,bc,true);hideO('#menu');toast('Backup restored.')})};
+$('#mreset').onclick=()=>ask(`Reset every page of ${worlds[WID].name} to Unseen and clear its journal? This cannot be undone.`,'Reset world',()=>{const old=st;st=blank();for(const f of F5)for(const k in old[f])pend[bucket(k)].add(k);undo=null;schedFlush();saveLocal();after(totals(),cnt.map(x=>x['0']),true);hideO('#menu');toast('Progress reset.')});
+function allPend(){for(const f of F5)for(const k in st[f])pend[bucket(k)].add(k);schedFlush()}
+function clean(f,m){const o={};if(!m||typeof m!=='object')return o;for(const k in m){if(!/^[0-9a-z]{1,8}$/.test(k))continue;const v=m[k];if(f==='s'&&CODES.includes(v)&&v!=='0')o[k]=v;else if(f==='n'&&typeof v==='string'&&v)o[k]=v.slice(0,2000);else if(f==='o'&&v===1)o[k]=1;else if((f==='t'||f==='w')&&typeof v==='number'&&isFinite(v))o[k]=v}return o}
+
+/* ---------- worlds: switch, import, export ---------- */
+const slug=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'world';
+function drawWorlds(){const L=Object.values(worlds).sort((a,b)=>(b.builtin|0)-(a.builtin|0)||(a.at||0)-(b.at||0));
+ $('#wl').innerHTML=L.map(w=>{const cur=w.id===WID,ch=prefs.chBy[w.id]|0;return `<div class="wc${cur?' on':''}"><div><b>${esc(w.name)}</b><small>${(w.n|0).toLocaleString()} pages · ${ch}% charted · ${(prefs.xpBy[w.id]|0).toLocaleString()} XP${w.builtin?' · built in':''}${cur?' · you are here':''}</small><span class="bar"><i style="width:${ch}%"></i></span></div><div class="acts">${cur?'<button data-x="1">Export sitemap</button>':`<button data-g="${esc(w.id)}">Travel here</button>`}${w.builtin?'':`<button data-u="${esc(w.id)}">Update from sitemap</button><button data-del="${esc(w.id)}" class="danger">Remove</button>`}</div></div>`}).join('')}
+$('#bworlds').onclick=()=>{sfx('tap');drawWorlds();showO('#worlds')};
+$('#wl').onclick=async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.x)exportWorld();else if(b.dataset.g){hideO('#worlds',true);await switchWorld(b.dataset.g)}else if(b.dataset.u)openImport(b.dataset.u);
+ else if(b.dataset.del){const id=b.dataset.del;ask(`Remove the world ${worlds[id].name} and all your progress in it?`,'Remove world',()=>removeWorld(id))}};
+$('#wimp').onclick=()=>openImport(null);
+let imTarget=null,imParsed=null,imT=0;
+function openImport(target){imTarget=target;$('#imh').textContent=target?'Update '+worlds[target].name:'Import a sitemap';$('#imgo').textContent=target?'Update world':'Create world';
+ $('.nm').hidden=!!target;$('#imn').value='';$('#imf').value='';$('#imt').value='';$('#imv').textContent='';$('#imsw').hidden=true;$('#imgo').disabled=true;imParsed=null;showO('#imp','#imf')}
+async function readInputs(){const texts=[];for(const f of $('#imf').files){if(f.size>40e6)throw new Error(f.name+' is larger than 40 MB.');const nm=f.name.toLowerCase();
+  if(nm.endsWith('.zip'))texts.push(...await unzip(await f.arrayBuffer()));
+  else if(nm.endsWith('.gz')){if(!('DecompressionStream' in window))throw new Error('This browser cannot open .gz files. Unzip it first.');texts.push(await new Response(f.stream().pipeThrough(new DecompressionStream('gzip'))).text())}
+  else texts.push(await f.text())}
+ const t=$('#imt').value;if(t.trim())texts.push(t);return texts}
+async function preview(){const v=$('#imv');$('#imgo').disabled=true;$('#imsw').hidden=true;imParsed=null;
+ try{const texts=await readInputs();if(!texts.length){v.textContent='';return}const p=parseTexts(texts),lines=[];
+  if(p.items.length){imParsed=p;const def=toDef(p),b=buildWorld(def,'preview');
+   lines.push(`${p.items.length.toLocaleString()} pages in ${b.REG.length} region${b.REG.length>1?'s':''}: `+b.REG.map((R,j)=>`${R.real} (${b.D.r.filter((r,i)=>r===j&&!b.D.v[i]).length})`).join(', ')+'.');
+   if(imTarget){const old=await getDef(imTarget);if(old){const ok=new Set(old.u),nk=new Set(def.u);const add=def.u.filter(u=>!ok.has(u)).length,gone=old.u.filter(u=>!nk.has(u)).length;lines.push(`${add} new page${add===1?'':'s'} to discover, ${gone} no longer listed. Your progress on every page that stays is kept.`)}}
+   if(p.withStatus){$('#imsw').hidden=false;$('#imsl').textContent=`Use the statuses and notes saved in the file (${p.withStatus} page${p.withStatus===1?'':'s'})`}
+   if(!imTarget&&!$('#imn').value.trim())$('#imn').value=guessName(def);
+   if(p.items.length>60000){lines.push('That is more than 60,000 pages, which is too many for one world. Import one part of the sitemap at a time.');imParsed=null}
+   else $('#imgo').disabled=false}
+  else lines.push(p.idx.length?'':'No page URLs were found. Add a sitemap.xml, an llms.txt or a list of URLs.');
+  if(p.idx.length){lines.push(`This is a sitemap index that points to ${p.idx.length} more sitemap${p.idx.length>1?'s':''}. The page cannot download them itself: open each link, save the file, then add them all here together.`)}
+  v.textContent=lines.join('\n');if(p.idx.length){const ul=document.createElement('div');for(const l of p.idx.slice(0,50)){if(!/^https:\/\//.test(l))continue;const a=document.createElement('a');a.href=l;a.target='_blank';a.rel='noopener';a.textContent=l;ul.append(a,document.createElement('br'))}v.append(ul)}
+ }catch(e){v.textContent=e.message||'That file could not be read.'}}
+$('#imf').onchange=preview;$('#imt').oninput=()=>{clearTimeout(imT);imT=setTimeout(preview,350)};
+function guessName(def){try{const h=new URL(def.u[0]).host.replace(/^www\./,'');return h}catch(e){return 'New world'}}
+$('#imgo').onclick=async()=>{if(!imParsed||busyWorld)return;const p=imParsed,def=toDef(p),useS=!$('#imsw').hidden&&$('#ims').checked,now=Date.now();let id=imTarget,oldU=null;
+ $('#imgo').disabled=true;
+ if(id){const old=await getDef(id);oldU=old?new Set(old.u):null;Object.assign(worlds[id],{n:def.u.length,at:now,up:0})}
+ else{id='w'+fnv(def.u[0]+now).toString(36);worlds[id]={id,name:($('#imn').value.trim()||guessName(def)).slice(0,40),n:def.u.length,nb:def.u.length>6000?32:8,at:now,up:0}}
+ lsSet('def.'+id,def);defCache.set(id,def);saveLocal();hideO('#imp',true);hideO('#worlds',true);
+ await switchWorld(id,true);
+ const before=totals(),bc=cnt.map(x=>x['0']);let added=0;
+ for(let i=0;i<N;i++){if(isV(i))continue;const k=D.k[i],it=p.items[def.u.indexOf(D.u[i])];
+  if(useS&&it){if(it.s){st.s[k]=it.s;st.t[k]=now;touch(i)}if(it.n){st.n[k]=it.n.slice(0,2000);touch(i)}}
+  if(oldU&&!oldU.has(D.u[i])&&code(i)==='0'){st.w[k]=now;touch(i);added++}}
+ after(before,bc,true);uploadDef(id);
+ if(oldU){sfx('world');banner(added?'New lands discovered!':'World updated',added?`${added} new page${added===1?'':'s'} in ${worlds[id].name}`:worlds[id].name)}
+ else{sfx('world');banner('New world discovered!',worlds[id].name)}};
+async function exportWorld(){const xml=worldXML(),base=slug(worlds[WID].name)+'-quest-sitemap';let dl=null;try{dl=await dlP}catch(e){}
+ if(dl){try{await dl.save({filename:base+'.zip',data:zip1('sitemap.xml',xml)});toast('Saved '+base+'.zip. It holds sitemap.xml with your progress.');return}catch(e){if(e&&e.code==='declined')return}}
+ $('#ext').value=xml;$('#exn').textContent=`A standard sitemap of ${worlds[WID].name}. The q: tags carry titles, regions and your progress; other sitemap tools ignore them. Copy it into a file named sitemap.xml.`;showO('#expo','#excopy')}
+$('#excopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#ext').value);toast('Sitemap copied.')}catch(e){$('#ext').select();toast('Copy was blocked. The text is selected, so copy it by hand.')}};
+function worldXML(){const L=['<?xml version="1.0" encoding="UTF-8"?>',`<!-- ${xesc(worlds[WID].name).replace(/--/g,'- -')}: exported from Docs quest map. The q: elements keep titles, regions, structure and your progress; other sitemap tools ignore them. -->`,`<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:q="${QNS}">`];
+ for(let i=0;i<N;i++){if(isV(i))continue;const k=D.k[i],c=code(i);let p=D.p[i];while(p>=0&&isV(p))p=D.p[p];
+  L.push(`<url><loc>${xesc(D.u[i])}</loc><q:title>${xesc(D.t[i])}</q:title><q:region>${xesc(REG[D.r[i]].real)}</q:region>${p>=0?`<q:parent>${xesc(D.u[p])}</q:parent>`:''}${D.d[i]?`<q:desc>${xesc(D.d[i])}</q:desc>`:''}${c!=='0'?`<q:status>${STN[c]}</q:status>`:''}${st.n[k]?`<q:note>${xesc(st.n[k])}</q:note>`:''}</url>`)}
+ L.push('</urlset>');return L.join('\n')}
+const defCache=new Map();
+async function getDef(id){if(defCache.has(id))return defCache.get(id);let d=lsGet('def.'+id);if(!d&&defs){try{d=await fetchDef(id)}catch(e){d=null}}if(d)defCache.set(id,d);return d}
+async function switchWorld(id,force){if(busyWorld||(!force&&id===WID))return;busyWorld=true;try{await flush();await loadWorld(id);go('world');sfx('world');toast('You arrive in '+worlds[WID].name+'.')}catch(e){toast(e.message||'That world could not be loaded.')}busyWorld=false}
+async function loadWorld(id){if(!worlds[id])id='n8n';const w=worlds[id];
+ if(id==='n8n'){if(!n8nData){n8nData=await getData();n8nData.u=n8nData.u.map(p=>'https://docs.n8n.io'+(p==='/'?'':p))}D=n8nData;REG=N8N.REG.map(R=>({...ARCH[R.a],...R}));ROADS=N8N.ROADS;ROUTE=N8N.ROUTE;NB=8;SEED=0;{const lay=layoutTree(REG.length,ROADS,fnv('n8n'));REG.forEach((R,i)=>{R.x=lay[i].x;R.y=lay[i].y})}styleRegions(0,true)}
+ else{const def=await getDef(id);if(!def)throw new Error(`The map of ${w.name} is not on this device and your account could not be reached. Try again in a moment.`);const b=buildWorld(def,id);D=b.D;REG=b.REG;ROADS=b.ROADS;ROUTE=b.ROUTE;NB=w.nb||8;SEED=(fnv(id)%97)*13+1;styleRegions(fnv(id),false)}
+ WID=id;prefs.cur=id;const ls=lsGet('p.'+id);st=blank();if(ls)for(const f of F5)st[f]=clean(f,ls[f]);
+ pend=Array.from({length:NB},()=>new Set());inflight=Array.from({length:NB},()=>null);open.clear();lim.clear();lastI=-1;shI=-1;curReg=-1;
+ index();recount();$('#load')&&($('#load').textContent='Shaping the land…');await new Promise(r=>setTimeout(r,16));genWorld();bakeFog();makeLabels();nearR=-1;
+ const p=prefs.pos[id]&&prefs.pos[id].w===TW?prefs.pos[id]:null;Hr.x=p&&isFinite(p.x)?clamp(p.x,4,TW-4):REG[0].x;Hr.y=p&&isFinite(p.y)?clamp(p.y,4,TW-4):REG[0].y+40;Hr.a=p&&isFinite(p.a)?p.a:0;
+ if(lastSnap)applySnap(lastSnap,true);recount();bakeFog();hud();
+ if(/^#r-/.test(location.hash)&&!REG.some(R=>'#r-'+R.a===location.hash))history.replaceState(null,'',location.pathname+location.search+'#world');
+ route();resize();drawMini();near();saveLocal()}
+async function removeWorld(id){const w=worlds[id];if(!w||w.builtin)return;delete worlds[id];delete prefs.xpBy[id];delete prefs.chBy[id];delete prefs.pos[id];lsDel('def.'+id);lsDel('p.'+id);defCache.delete(id);meDirty=true;saveLocal();
+ if(WID===id)await switchWorld('n8n',true);else hud();drawWorlds();toast('World removed.');
+ if(col){try{await col.doc('w_'+id).delete();for(let j=0;j<(w.chunks||0);j++)await defs.doc(id+'_'+j).delete();for(let b=0;b<(w.nb||8);b++)await col.doc('p_'+id+'_'+b).delete()}catch(e){}}}
+
+/* ---------- overlays, toasts ---------- */
+let openers=[];
+function showO(id,focusSel){openers.push(document.activeElement);const o=$(id);o.hidden=false;keys.clear();pad.clear();setTimeout(()=>(o.querySelector(focusSel||'button,input,a'))?.focus(),30)}
+function hideO(id,noFocus){const o=$(id);if(o.hidden)return;o.hidden=true;const f=openers.pop();if(id==='#sheet'){closeSheet();return}if(!noFocus&&f&&f.isConnected)f.focus()}
+const topO=()=>['#ask','#expo','#imp','#bm','#find','#hero','#share','#menu','#worlds','#sheet'].find(s=>!$(s).hidden);
+for(const o of $$('.ovl'))o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-close]'))hideO('#'+o.id)});
+addEventListener('keydown',e=>{if(e.key==='Escape'){const o=topO();if(o){e.preventDefault();hideO(o)}}});
+function ask(msg,yes,fn){$('#askt').textContent=msg;$('#asky').textContent=yes;$('#asky').onclick=()=>{hideO('#ask',true);fn()};showO('#ask','#asky')}
+function toast(msg,canUndo){const t=document.createElement('div');t.className='toast win';t.innerHTML=`<span></span>${canUndo?'<button>Undo</button>':''}`;t.firstChild.textContent=msg;
+ if(canUndo)t.querySelector('button').onclick=()=>{undoLast();t.remove()};$('#toasts').append(t);while($('#toasts').children.length>3)$('#toasts').firstChild.remove();setTimeout(()=>t.remove(),canUndo?6000:4000)}
+let bnT=0;function banner(a,b){$('#bt').textContent=a;$('#bs').textContent=b;$('#banner').hidden=false;clearTimeout(bnT);bnT=setTimeout(()=>$('#banner').hidden=true,2400)}
+
+/* ---------- views ---------- */
+function route(){if(!D)return;const h=location.hash.slice(1);let v='world';
+ if(h.startsWith('r-')){const r=REG.findIndex(R=>'r-'+R.a===h);if(r>=0){v='region';showRegion(r)}}else if(h==='quests')v='quests';
+ const was=['world','region','quests'].find(x=>!$('#v-'+x).hidden);for(const x of ['world','region','quests'])$('#v-'+x).hidden=x!==v;
+ document.body.classList.toggle('on-world',v==='world');$$('#nav [data-go]').forEach(b=>b.dataset.go===(v==='region'?'world':v)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ if(v==='world')drawWorld();if(v==='quests')drawQuests();
+ if(was!==v){if(innerWidth<900)scrollTo(0,0);else $('#panel').scrollTop=0;resize()}}
+function go(h){if(location.hash==='#'+h)route();else location.hash=h}
+addEventListener('hashchange',route);
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>{sfx('tap');go(b.dataset.go)}));
+
+/* ---------- sync with the viewer's own account ---------- */
+let col=null,defs=null,ready=false,flT=0,lastSnap=null,dlP=null;const busy=new Set();
+function setSync(t){$('#msync').textContent=t}
+function bucketDoc(b){const d={s:{},n:{},o:{},t:{},w:{},v:1};for(const f of F5)for(const k in st[f])if(bucket(k)===b)d[f][k]=st[f][k];return d}
+function schedFlush(ms=900){clearTimeout(flT);flT=setTimeout(flush,ms)}
+async function flush(){if(!col||!ready)return;let fail=false;const wid=WID;
+ for(let b=0;b<NB;b++){if(!pend[b]?.size||busy.has(b))continue;busy.add(b);const ks=new Set(pend[b]);pend[b].clear();inflight[b]=ks;
+  try{await col.doc('p_'+wid+'_'+b).set(bucketDoc(b))}catch(e){if(wid===WID)ks.forEach(k=>pend[b].add(k));fail=syncErr(e)}if(wid===WID)inflight[b]=null;busy.delete(b)}
+ for(const id in worlds){const w=worlds[id];if(!w.builtin&&!w.up&&!busy.has('d'+id))uploadDef(id)}
+ if(meDirty&&!busy.has('me')){busy.add('me');meDirty=false;try{await col.doc('me').set({name:prefs.name,snd:prefs.snd,amb:prefs.amb===0?0:1,xpBy:prefs.xpBy,chBy:prefs.chBy})}catch(e){meDirty=true;fail=syncErr(e)}busy.delete('me')}
+ if(col&&(pend.some(p=>p.size)||meDirty))schedFlush(fail?6000:900)}
+async function uploadDef(id){if(!col||!defs||!ready||busy.has('d'+id))return;const w=worlds[id],def=await getDef(id);if(!w||!def)return;busy.add('d'+id);
+ try{const n=def.u.length,old=w.chunks||0;let j=0,s=0;while(s<n){let e=s,bytes=0;while(e<n&&bytes<150000){bytes+=def.u[e].length+(def.t[e]||'').length+(def.g[e]||'').length+(def.d[e]||'').length+30;e++}
+   await defs.doc(id+'_'+j).set({u:def.u.slice(s,e),t:def.t.slice(s,e),g:def.g.slice(s,e),p:def.p.slice(s,e),d:def.d.slice(s,e)});j++;s=e}
+  for(let z=j;z<old;z++)await defs.doc(id+'_'+z).delete();w.chunks=j;await col.doc('w_'+id).set({name:w.name,n:w.n,nb:w.nb,at:w.at,chunks:j});w.up=1;saveLocal()}
+ catch(e){syncErr(e)}busy.delete('d'+id)}
+async function fetchDef(id){const w=worlds[id];if(!defs||!w||!w.chunks)return null;const out={u:[],t:[],g:[],p:[],d:[]};
+ for(let j=0;j<w.chunks;j++){const s=await defs.doc(id+'_'+j).get();if(!s.exists)return null;const v=s.data(),off=out.u.length;out.u.push(...v.u);out.t.push(...v.t);out.g.push(...v.g);out.p.push(...v.p.map(x=>x>=0?x+off:-1));out.d.push(...v.d)}
+ lsSet('def.'+id,out);return out}
+function syncErr(e){const c=e&&e.code;if(c==='invalid_argument'||c==='revoked'||c==='not_granted'||c==='capability_disabled'||c==='quota_exceeded'){col=null;setSync(c==='quota_exceeded'?'Your account storage for this page is full, so new progress is kept on this device only.':'This view cannot save to your account, so progress is kept on this device only.')}else setSync('Could not reach your account just now. Will try again; progress is kept on this device meanwhile.');return true}
+function applySnap(snap,quiet){lastSnap=snap;if(!D)return;const haveB=new Set(),remoteW=new Set(),pre='p_'+WID+'_';let remoteHasMe=false;
+ for(const d of snap.docs){if(!d.exists)continue;const v=d.data()||{};
+  if(d.id==='me'){remoteHasMe=true;if(!meDirty){if(typeof v.name==='string'&&v.name)prefs.name=v.name.slice(0,18);if(v.snd===0||v.snd===1)prefs.snd=v.snd;if(v.amb===0||v.amb===1){prefs.amb=v.amb;ambSync()}for(const m of ['xpBy','chBy'])if(v[m]&&typeof v[m]==='object')for(const w in v[m])if(w!==WID&&typeof v[m][w]==='number')prefs[m][w]=v[m][w]}continue}
+  if(d.id.startsWith('w_')){const id=d.id.slice(2);remoteW.add(id);if(!worlds[id]&&typeof v.name==='string')worlds[id]={id,name:v.name.slice(0,40),n:v.n|0,nb:v.nb===32?32:8,at:+v.at||0,chunks:v.chunks|0,up:1};else if(worlds[id]&&worlds[id].up){worlds[id].chunks=v.chunks|0;worlds[id].n=v.n|0;if(worlds[id].at!==v.at){worlds[id].at=v.at;defCache.delete(id);lsDel('def.'+id)}}continue}
+  if(!d.id.startsWith(pre))continue;const b=+d.id.slice(pre.length);if(!(b>=0&&b<NB))continue;haveB.add(b);const cl={};for(const f of F5)cl[f]=clean(f,v[f]);
+  const ks=new Set();for(const f of F5){for(const k in cl[f])ks.add(k);for(const k in st[f])if(bucket(k)===b)ks.add(k)}
+  for(const k of ks){if(pend[b].has(k)||inflight[b]?.has(k))continue;for(const f of F5){if(cl[f][k]===undefined)delete st[f][k];else st[f][k]=cl[f][k]}}}
+ if(!snap.metadata.fromCache){const first=!ready;ready=true;setSync('Saved to your account, so it follows you to your other devices.');
+  if(first||quiet)for(let b=0;b<NB;b++)if(!haveB.has(b))for(const f of F5)for(const k in st[f])if(bucket(k)===b)pend[b].add(k);
+  for(const id in worlds){const w=worlds[id];if(!w.builtin&&w.up&&!remoteW.has(id)){delete worlds[id];if(id===WID)setTimeout(()=>switchWorld('n8n',true),0)}}
+  if(first&&!remoteHasMe)meDirty=true;schedFlush(300)}
+ saveLocal();if(quiet)return;recount();hud();refresh();refog()}
+async function initSync(){try{if(!window.claude?.use)return;dlP=claude.use('downloads');const [u,db]=await Promise.all([claude.use('user'),claude.use('db')]);if(!u||!db)return;const id=await u.id();if(!id)return;
+ col=db.collection('data/users/'+id);defs=db.collection('data/users/'+id+'/lists/defs');setSync('Connecting to your account…');
+ const tm=setTimeout(()=>{if(!ready)setSync('Your saved progress could not be reached yet. Changes stay on this device until it answers.')},10000);
+ col.onSnapshot(s=>{if(!s.metadata.fromCache)clearTimeout(tm);applySnap(s)},e=>{clearTimeout(tm);syncErr(e);col=null})}catch(e){}}
+
+/* ---------- export rows + hot reload ---------- */
+addEventListener('claude:export',e=>{if(D)e.detail.setRows('#tree',ORDER.map(i=>({Page:D.t[i],Region:REG[D.r[i]].real,Status:NAMES[code(i)],Link:url(i),Journal:st.n[D.k[i]]||''})))});
+window.claude?.hot?.snapshot?.(()=>({w:WID,x:Hr.x,y:Hr.y,a:Hr.a,sh:shI,op:[...open]}));
+
+/* ---------- boot ---------- */
+(async()=>{
+ const hot=window.claude?.hot;
+ const hotP=new Promise(res=>{if(hot?.ready){let done=false;setTimeout(()=>{if(!done){done=true;res({})}},1500);try{hot.ready(d=>{if(!done){done=true;res(d||{})}})}catch(e){res({})}}else res(hot?.data??{})});
+ hud();const hd=await hotP;let id=(hd&&worlds[hd.w])?hd.w:worlds[prefs.cur]?prefs.cur:'n8n';
+ try{await loadWorld(id)}catch(e){try{await loadWorld('n8n')}catch(e2){$('#load').textContent='The map data did not load. Reload the page to try again.';return}}
+ if(hd&&hd.w===WID&&isFinite(hd.x)){Hr.x=hd.x;Hr.y=hd.y;Hr.a=hd.a;(hd.op||[]).forEach(i=>open.add(i));draw(performance.now());drawMini();near()}
+ $('#load')?.remove();if(!prefs.pos[WID]||Object.keys(prefs.pos).length<=1&&!Object.keys(st.s).length)$('#hint').hidden=false;
+ document.fonts?.load('8px "Press Start 2P"').then(()=>draw(performance.now())).catch(()=>{});
+ if(hd&&hd.w===WID&&hd.sh>=0&&hd.sh<N)openSheet(hd.sh);
+ initSync()})();
+}
+</script>
+</body>
+</html>
