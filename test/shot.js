@@ -10,6 +10,7 @@ const { chromium } = require('/opt/npm-tools/node_modules/playwright');
     const t0 = Date.now();
     await p.goto('http://localhost:8765/index.html');
     await p.waitForSelector('#load', { state: 'detached', timeout: 20000 }).catch(() => errs.push(name + ' load timeout'));
+    await p.click('#tstart'); await p.waitForSelector('#title', { state: 'hidden' }); // leave the title screen
     errs.push(name + ' ready in ' + (Date.now() - t0) + 'ms');
     await p.waitForTimeout(600);
     await p.screenshot({ path: `${out}/${name}-world.png` });

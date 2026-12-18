@@ -9,6 +9,7 @@ const T=__dirname;
   p.on('console', m => { if (m.type() === 'error' && !/404/.test(m.text())) log.push('console: ' + m.text()) });
   await p.goto('http://localhost:8765/index.html');
   await p.waitForSelector('#load', { state: 'detached', timeout: 20000 });
+  await p.click('#tstart'); await p.waitForSelector('#title', { state: 'hidden' }); // leave the title screen
   await p.waitForTimeout(500);
   await p.screenshot({ path: T + '/m-world.png' });
   await p.keyboard.down('ArrowUp'); await p.waitForTimeout(700); await p.keyboard.up('ArrowUp');
@@ -58,7 +59,7 @@ const T=__dirname;
   await p.click('#wl [data-g="n8n"]'); await p.waitForTimeout(2500);
   log.push('hud3: ' + await p.textContent('#hud'));
   // reload persists
-  await p.reload(); await p.waitForSelector('#load', { state: 'detached', timeout: 20000 }); await p.waitForTimeout(300);
+  await p.reload(); await p.waitForSelector('#load', { state: 'detached', timeout: 20000 }); await p.click('#tstart'); await p.waitForSelector('#title', { state: 'hidden' }); await p.waitForTimeout(300);
   log.push('after reload: ' + await p.textContent('#hud'));
   // import exported xml as new world (round trip)
   await p.click('#bworlds'); await p.click('#wimp'); await p.setInputFiles('#imf', T + '/exported.xml'); await p.waitForTimeout(400);
