@@ -16,6 +16,8 @@ flowchart LR
     D -.->|"export / update"| B
 ```
 
+<p align="center"><img src="assets/preview-game.jpg" alt="Docs Quest Map in the browser: the Mode 7 overworld with landmarks, the hero, minimap and compass, beside the n8n Docs region list" width="900"></p>
+
 | Overworld & skill tree (dusk) | Night mode & rowboat on water |
 |:---:|:---:|
 | ![Docs quest map overworld and Hearth Village skill tree](assets/preview-overworld.png) | ![Night mode with flickering torches, fireflies, and rowboat on water](assets/preview-night-boat.png) |
@@ -27,7 +29,7 @@ flowchart LR
 - **Title screen**
   The page opens on a **dusk scene** (twinkling stars, moon glow, fireflies, your hero from behind) with a pixel-art **Docs Quest** logo. Press **Enter**, **Space**, or tap to start; the button reads **Continue** once you have progress. **Skip this screen next time** is remembered per device, and **Menu → Title screen** brings it back.
 - **Day and night**
-  The sky follows your **real clock** through eight phases (late night, dawn, morning, noon, afternoon, evening, dusk, night), blending colour smoothly between them. **Menu → Time** has **Auto Time**, **Day Mode**, and **Night Mode**. At night the stars come out, windows glow, every landmark gets a pair of flickering torches, the hero carries a small lantern halo, and fireflies drift over the land.
+  The sky follows your **real clock** through eight phases (late night, dawn, morning, noon, afternoon, evening, dusk, night), blending colour smoothly between them. **Menu → Time** has **Auto Time**, **Day Mode**, and **Night Mode**. At night the stars come out, windows glow, every landmark gets a pair of flickering torches, and fireflies drift over the land.
 - **Boat on water**
   Walk into the sea and the hero steps into a **rowboat** with its own 2:1 isometric pixel art, a foam ring and ripples underneath, and bow spray while sailing.
 - **World map**
@@ -48,6 +50,8 @@ flowchart LR
 The live site (**https://ranggakd.github.io/docs-quest-map/**) runs **100% client-side** in your browser — it **cannot fetch remote URLs directly** due to browser CORS. To turn any docs site into a world: **save** its sitemap/`llms.txt`, **import** it in **Worlds**, and let Docs Quest Map **generate the overworld**.
 
 ### Step 1: Extract the site's sitemap or `llms.txt`
+
+> **No terminal?** Under **Worlds** (and in the **Import** window) there are two buttons that open a free online sitemap generator in a new tab, no sign-up needed: **🕸️ XML-Sitemaps** (crawls your site live, up to 500 pages) and **🔎 Ahrefs Generator** (lists up to 1,000 URLs Ahrefs already knows about). Download the XML file it gives you, then import it here. The free limits are the tools' own and may change.
 
 You can save a site's `/sitemap.xml` or `/llms.txt` right from your browser (**Ctrl/Cmd + S**), or pull it via terminal:
 
@@ -109,7 +113,7 @@ Three toggles in **Menu → Sound**, shown as icons: 🔊 **sound effects** (chi
 - **Ambience**
   Follows where you stand: on land it plays gentle air, leaves, and **birdsong** by day (**crickets** at night); near water it crossfades into waves and a soft sea breeze.
 - **Music**
-  A short, **original** pentatonic loop in a calm 16-bit style (pulse lead, triangle bass, soft arpeggio, echo) that slows down and adds bell notes at night.
+  An **original** lo-fi study loop, built from **Indonesian gamelan** sounds: soft **angklung** (shaken bamboo) carry the tune over **saron, gender, kenong and a low gong**, all tuned to the five-note **slendro** scale. A quiet pad, a faint bamboo flute and a hushed beat sit underneath, with a little vinyl crackle and tape wobble. It plays at about 66 BPM (60 at night, when the beat thins out), in a 2-minute loop. The tune is **written from scratch** for this game, and the sounds are synthesised live rather than sampled.
 - **Playback & sync**
   Audio waits for your **first tap or key press** (browser autoplay policy), **pauses when the tab is hidden**, and remembers each toggle per device.
 
@@ -117,11 +121,11 @@ Three toggles in **Menu → Sound**, shown as icons: 🔊 **sound effects** (chi
 
 **Menu → Hero → Customize** exports every pose as one **transparent PNG** (`hero-sheet.png`) and imports an edited sheet back. Your custom hero is **saved in your browser** on that device, and you can share the PNG with a friend.
 
-| | **back** | **back 3/4 →** | **side →** | **front 3/4 →** | **front** | **front 3/4 ←** | **side ←** | **back 3/4 ←** |
-|---|---|---|---|---|---|---|---|---|
-| **row 1** | standing | | | | | | | |
-| **row 2** | step | | | | | | | |
-| **row 3** | step | | | | | | | |
+| | **back ⬆️** | **back 3/4 ↗️** | **side ➡️** | **front 3/4 ↘️** | **front ⬇️** | **front 3/4 ↙️** | **side ⬅️** | **back 3/4 ↖️** |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **row 1** (standing) | <img src="assets/hero-back-0.png" alt="back standing" width="32" height="48"> | <img src="assets/hero-back3q-0.png" alt="back 3/4 right standing" width="32" height="48"> | <img src="assets/hero-side-0.png" alt="side right standing" width="32" height="48"> | <img src="assets/hero-front3q-0.png" alt="front 3/4 right standing" width="32" height="48"> | <img src="assets/hero-front-0.png" alt="front standing" width="32" height="48"> | <img src="assets/hero-front3q_l-0.png" alt="front 3/4 left standing" width="32" height="48"> | <img src="assets/hero-side_l-0.png" alt="side left standing" width="32" height="48"> | <img src="assets/hero-back3q_l-0.png" alt="back 3/4 left standing" width="32" height="48"> |
+| **row 2** (step) | <img src="assets/hero-back-1.png" alt="back step 1" width="32" height="48"> | <img src="assets/hero-back3q-1.png" alt="back 3/4 right step 1" width="32" height="48"> | <img src="assets/hero-side-1.png" alt="side right step 1" width="32" height="48"> | <img src="assets/hero-front3q-1.png" alt="front 3/4 right step 1" width="32" height="48"> | <img src="assets/hero-front-1.png" alt="front step 1" width="32" height="48"> | <img src="assets/hero-front3q_l-1.png" alt="front 3/4 left step 1" width="32" height="48"> | <img src="assets/hero-side_l-1.png" alt="side left step 1" width="32" height="48"> | <img src="assets/hero-back3q_l-1.png" alt="back 3/4 left step 1" width="32" height="48"> |
+| **row 3** (step) | <img src="assets/hero-back-2.png" alt="back step 2" width="32" height="48"> | <img src="assets/hero-back3q-2.png" alt="back 3/4 right step 2" width="32" height="48"> | <img src="assets/hero-side-2.png" alt="side right step 2" width="32" height="48"> | <img src="assets/hero-front3q-2.png" alt="front 3/4 right step 2" width="32" height="48"> | <img src="assets/hero-front-2.png" alt="front step 2" width="32" height="48"> | <img src="assets/hero-front3q_l-2.png" alt="front 3/4 left step 2" width="32" height="48"> | <img src="assets/hero-side_l-2.png" alt="side left step 2" width="32" height="48"> | <img src="assets/hero-back3q_l-2.png" alt="back 3/4 left step 2" width="32" height="48"> |
 
 - **Grid layout**
   Columns left to right: **back, back 3/4, side, front 3/4** (all facing right), **front**, then **front 3/4, side, back 3/4 facing left**. Rows top to bottom: **standing, step, step**.
@@ -148,6 +152,6 @@ Three toggles in **Menu → Sound**, shown as icons: 🔊 **sound effects** (chi
 
 ## Run locally, rebuild data, or self-host
 
-Want to run a local server (`make serve`), rebuild the built-in n8n dataset (`make data`), customize sprites/branding, run Playwright tests, or host your own GitHub Pages fork?
+Want to run a local server (`make serve`), rebuild the built-in n8n dataset (`make data`), customize sprites/branding or the music, run Playwright tests, host your own GitHub Pages fork, or see **where the art and sound come from**?
 
 → See **[DEVELOPMENT.md](DEVELOPMENT.md)** for the full local development, architecture, and self-hosting guide, and **[CHANGELOG.md](CHANGELOG.md)** for release notes.

@@ -4,6 +4,43 @@ All notable changes to Docs Quest are recorded here. The format follows [Keep a 
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-19
+
+### Changed
+- **Green primary buttons.** Main action buttons (Import Sitemap, Create World, Press Start, Choose Files, Open Page, the selected tab) are now a mid green with white text and a dark-green drop shadow instead of red. On the blue panels the old red was 2.2:1 against the lighter blue; the green is 2.7:1 there and 4.7:1 against the darker blue, and each button also keeps its dark pixel outline. The drop shadow is what keeps the white text legible. Red stays for destructive and progress cues (Reset Progress, the navigation underline, quest bars).
+- The **import group** (Import Sitemap and the two generator links) now uses one consistent layout: Import Sitemap on its own full-width row, and the two generator buttons below it in equal columns with the same height and font size. The same two buttons in the Import window match.
+- Disabled buttons look grey instead of a muddy teal.
+- Active and progress accents are green too: the underline under the current top tab, the region progress bars, the current-page marker in the quest tree, the nearby-region label on the map, the on-screen joystick knob, and the selected option on the Share card. Red is kept for Reset Progress, the compass north mark and the minimap arrow.
+- The **Walk** button on each region row uses a running figure (🏃) instead of a compass. The compass stays on **Travel** in Worlds.
+- The on-screen **door button** (enter a region) is green like the others, and its door icon is centred vertically.
+
+### Fixed
+- The three **sound icons** in Menu are centred in their buttons.
+
+## [0.5.0] - 2026-12-19
+
+### Added
+- **Gamelan and angklung study music**: a new original 2-minute loop in the five-note slendro scale, led by soft angklung over saron, gender, kenong and gong, with a quiet pad, a faint bamboo flute and a hushed beat. About 66 BPM by day and 60 at night, with vinyl crackle, tape wobble and echo. All sounds are synthesised, with no samples.
+- **Sitemap generator links**: **Worlds** and the **Import** window now show two buttons, **🕸️ XML-Sitemaps** and **🔎 Ahrefs Generator**, which open a free online generator in a new tab, plus a short hint about their free limits. Use them to prepare a sitemap, then import the file.
+
+### Changed
+- The music is no longer the F-major pulse and strings loop from 0.4.0, which is replaced. Loudness is about the same (music and ambience together near −38 dB RMS).
+- `README.md` and `DEVELOPMENT.md` describe the new music, its tuning and how to edit it, and the generator buttons.
+
+### Removed
+- The reference-MIDI check notes for the earlier brief, which no longer apply: nothing in the music is based on an existing song.
+
+## [0.4.0] - 2026-12-19
+
+### Added
+- **New background music**: an original lo-fi, SNES-style loop, 32 bars at about 76 BPM (70 at night). It has a pulse-wave lead with gentle vibrato, warm string pads, a triangle bass, soft retro drums and an arpeggio, with vinyl crackle, tape wobble and saturation, and a tempo-synced echo. At night the drums thin out and bell notes appear. The melody is written from scratch (the mood of classic Indonesian folk songs was the only inspiration) and was checked against reference MIDI files so it does not reuse any phrase.
+- Browser-free **preview screenshot** of the game in `README.md`, right after the flow diagram.
+- `DEVELOPMENT.md`: **where the art, sound and data come from** (pxcli-mcp, Pillow and code-drawn sprites, synthesised audio, data and font sources) and **how to edit the music**.
+
+### Changed
+- The music replaces the short pentatonic loop. Overall loudness is about the same as before (music and ambience together peak near 0.06 of full scale), and it still fades in slowly.
+- `README.md` Sound section describes the new music, and the Day and night bullet no longer mentions the hero lantern halo, which was removed from night mode.
+
 ## [0.3.0] - 2026-12-18
 
 ### Added

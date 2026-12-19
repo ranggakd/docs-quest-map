@@ -27,8 +27,8 @@ async function button(n, file, body, hi, mid, lo) {
   await rect(n, 3, 9, 7, 1, mid); await rect(n, 9, 3, 1, 7, mid);                        // bottom/right shade
   await call('export_png', { canvas: n, filename: file });
 }
-await button('btn', 'btn.png', '#ff4f4f', '#ffb0a0', '#d83a3a', '#8a1818');
-await button('btnd', 'btn-down.png', '#e03a3a', '#9a2020', '#b82a2a', '#ff8a7a'); // pressed: bevel inverted
+await button('btn', 'btn.png', '#2fb85a', '#9ae9b0', '#249a4a', '#155c2c');
+await button('btnd', 'btn-down.png', '#249a4a', '#155c2c', '#1f8a40', '#9ae9b0'); // pressed: bevel inverted
 
 // 32x32 seamless starfield tile (no sparkle within 2px of an edge)
 await canvas('bg', 32, 32);
